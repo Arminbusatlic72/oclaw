@@ -3,8 +3,8 @@
 Target: `ewrcmuk0/production`. No Sanity writes in dry run.
 
 - WordPress posts: 28 across 1 API page(s); English: 28; Spanish: 0.
-- Existing Sanity pages: 4; blog posts: 2.
-- Eligible without review: 27; slug conflicts: 0.
+- Existing Sanity pages: 5; blog posts: 3.
+- Eligible without review: 27; slug conflicts: 1.
 - Featured image absent in source: 19; unique image URLs: 10; inaccessible: 0.
 - SEO titles: 28; SEO descriptions: 0.
 
@@ -21,8 +21,8 @@ Target: `ewrcmuk0/production`. No Sanity writes in dry run.
 | 2343 | `preparing-for-your-i-130-and-i-485-interview-with-a-pending-asylum-case` | 2024-06-03 | yes | missing image alt text |
 | 2165 | `how-to-seek-parole-into-the-united-states` | 2024-05-23 | yes | missing image alt text |
 | 2152 | `a-comprehensive-guide-to-immigration-to-the-usa` | 2024-05-20 | yes | missing image alt text, complex line-break formatting |
-| 2140 | `top-20-occupations-for-h-1b-visas-in-the-united-states` | 2024-02-21 | no | none |
-| 2137 | `a-comprehensive-guide-to-student-visas-in-the-usa` | 2024-02-20 | no | unsupported content |
+| 2140 | `top-20-occupations-for-h-1b-visas-in-the-united-states` | 2024-02-21 | no | Sanity slug collision: wp-blog-en-2140, target ID already exists |
+| 2137 | `a-comprehensive-guide-to-student-visas-in-the-usa` | 2024-02-20 | no | none |
 | 2121 | `understanding-the-i-751-petition-to-remove-conditions-on-residence` | 2024-02-14 | no | none |
 | 2119 | `h2b-visa-a-pathway-for-temporary-non-agricultural-workers` | 2024-02-13 | no | none |
 | 2116 | `u-visa-requirements-and-essential-documents` | 2024-02-12 | no | none |
@@ -65,7 +65,7 @@ Target: `ewrcmuk0/production`. No Sanity writes in dry run.
 - **2343** `preparing-for-your-i-130-and-i-485-interview-with-a-pending-asylum-case`: missing image alt text.
 - **2165** `how-to-seek-parole-into-the-united-states`: missing image alt text.
 - **2152** `a-comprehensive-guide-to-immigration-to-the-usa`: missing image alt text, complex line-break formatting.
-- **2137** `a-comprehensive-guide-to-student-visas-in-the-usa`: unsupported content.
+- **2140** `top-20-occupations-for-h-1b-visas-in-the-united-states`: Sanity slug collision: wp-blog-en-2140, target ID already exists.
 - **2040** `unlocking-h-1b-visa-opportunities-your-gateway-to-a-global-career`: missing image alt text.
 
 ## Import and rollback

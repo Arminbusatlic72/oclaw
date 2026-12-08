@@ -101,13 +101,14 @@ export const blogPostsQuery = defineQuery(`
   *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()
     && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)
     && ($category == "" || $category in categories)
-    && ($tag == "" || $tag in tags)
-  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, title, "slug": slug.current, excerpt, featuredImage, author, publishedAt, language, categories, tags}
+    && ($filterTag == "" || $filterTag in tags)
+    && ($cursorDate == "" || publishedAt < $cursorDate || (publishedAt == $cursorDate && _id > $cursorId))
+  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, _rev, title, "slug": slug.current, excerpt, featuredImage{alt, asset{_ref}}, author, publishedAt, categories[0...1]}
 `)
 export const blogCountQuery = defineQuery(`count(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()
   && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)
   && ($category == "" || $category in categories)
-  && ($tag == "" || $tag in tags)
+  && ($filterTag == "" || $filterTag in tags)
 ])`)
 export const blogArchiveFacetsQuery = defineQuery(`{
   "categories": array::unique(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()].categories[]),

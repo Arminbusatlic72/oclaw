@@ -198,12 +198,27 @@ def convert(source, source_url):
                     walk(child, 'bullet' if tag == 'ul' else 'number', level)
         elif tag == 'figure':
             pictures = images_in(item)
+            embeds = embeds_in(item)
             caption = next((plain(x) for x in item['children'] if isinstance(x, dict) and x['tag'] == 'figcaption'), '')
+            if not pictures and len(embeds) == 1 and embeds[0]['tag'] == 'iframe':
+                url = urlparse(embeds[0]['attrs'].get('src') or '')
+                video = re.fullmatch(r'/embed/([A-Za-z0-9_-]{11})', url.path)
+                if url.scheme == 'https' and url.netloc == 'www.youtube.com' and video:
+                    href = f'https://www.youtube.com/watch?v={video[1]}'
+                    label = embeds[0]['attrs'].get('title') or 'Watch the video on YouTube'
+                    link = node('a', [('href', href)])
+                    link['children'].append(label)
+                    paragraph = node('p')
+                    paragraph['children'].append(link)
+                    if caption:
+                        paragraph['children'].append(' — ' + caption)
+                    walk(paragraph)
+                    return
             for picture in pictures:
                 image_block(picture, caption)
             if not pictures:
                 unsupported.append('figure without image (embed/widget)')
-            for embed in embeds_in(item):
+            for embed in embeds:
                 unsupported.append(embed['tag'] + ' embed: ' + embed['attrs'].get('src', 'unknown'))
         elif tag == 'img':
             image_block(item)
@@ -233,7 +248,7 @@ def wp_posts():
 
 def sanity_docs(project, dataset, token):
     query = '*[_type in ["page", "blogPost"]]{_id,_type,language,"slug":slug.current}'
-    url = f'https://{project}.api.sanity.io/v2025-09-25/data/query/{dataset}?query={quote(query)}'
+    url = f'https://{project}.api.sanity.io/v2025-09-25/data/query/{dataset}?perspective=raw&query={quote(query)}'
     data, _ = request(url, token=token)
     return json.loads(data)['result']
 

@@ -156,6 +156,12 @@
 .blog-empty h2 {font-size: clamp(2rem,3vw,3rem);}
 .blog-empty p {margin-top: 1rem; color: var(--color-muted);}
 .blog-empty a {display: inline-block; margin-top: 1.5rem; background: var(--color-brand); padding: .8rem 1.25rem; font-weight: 700;}
+.blog-load-more:has(a) {margin-bottom: 1.5rem;}
+.blog-load-more a {display: inline-flex; align-items: center; min-height: 3.4rem; padding-inline: 1.5rem; background: var(--color-brand); color: var(--color-ink-deep); font-weight: 700;}
+.blog-load-more a:hover {background: var(--color-ink-deep); color: white;}
+.blog-load-more a[aria-disabled=true] {cursor: wait; opacity: .65;}
+.blog-load-more a:focus-visible {outline: 2px solid #8b6338; outline-offset: 3px;}
+.blog-load-more p:not(.sr-only) {margin-top: .75rem; color: var(--color-muted);}
 .blog-pagination {display: flex; flex-wrap: wrap; gap: .65rem; padding-top: .25rem;}
 .blog-pagination-item {display: inline-flex; align-items: center; gap: .65rem;}
 .blog-pagination a {display: grid; width: 3.4rem; height: 3.4rem; place-items: center; background: #eef5fb; color: var(--color-ink-deep); font-size: 1rem; transition: background-color 180ms ease,color 180ms ease;}

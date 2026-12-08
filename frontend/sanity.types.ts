@@ -4276,30 +4276,27 @@ export type BlogArchiveQueryResult = {
 
 // Source: sanity/lib/queries.ts
 // Variable: blogPostsQuery
-// Query: *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()    && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)    && ($category == "" || $category in categories)    && ($tag == "" || $tag in tags)  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, title, "slug": slug.current, excerpt, featuredImage, author, publishedAt, language, categories, tags}
+// Query: *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()    && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)    && ($category == "" || $category in categories)    && ($filterTag == "" || $filterTag in tags)    && ($cursorDate == "" || publishedAt < $cursorDate || (publishedAt == $cursorDate && _id > $cursorId))  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, _rev, title, "slug": slug.current, excerpt, featuredImage{alt, asset{_ref}}, author, publishedAt, categories[0...1]}
 export type BlogPostsQueryResult = Array<{
   _id: string
+  _rev: string
   title: string
   slug: string
   excerpt: string | null
   featuredImage: {
-    asset?: SanityImageAssetReference
-    media?: unknown
-    hotspot?: SanityImageHotspot
-    crop?: SanityImageCrop
     alt: string
-    _type: 'image'
+    asset: {
+      _ref: string
+    } | null
   } | null
   author: string | null
   publishedAt: string
-  language: 'en' | 'es' | null
   categories: Array<string> | null
-  tags: Array<string> | null
 }>
 
 // Source: sanity/lib/queries.ts
 // Variable: blogCountQuery
-// Query: count(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()  && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)  && ($category == "" || $category in categories)  && ($tag == "" || $tag in tags)])
+// Query: count(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()  && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)  && ($category == "" || $category in categories)  && ($filterTag == "" || $filterTag in tags)])
 export type BlogCountQueryResult = number
 
 // Source: sanity/lib/queries.ts
@@ -5247,8 +5244,8 @@ declare module '@sanity/client' {
     '\n  *[_type == "blogPost" && slug.current == $slug && language == $language && defined(publishedAt) && publishedAt <= now()][0]{_id, _type, title, "slug": slug.current, language, excerpt, featuredImage, author, publishedAt, updatedAt, body[]{..., markDefs[]{..., page->{_id, _type, language, "slug": slug.current}}}, categories, tags, seo,\n  relatedPosts[]->{_id, title, "slug": slug.current, language, publishedAt, featuredImage, excerpt}}\n': BlogPostQueryResult
     '\n  *[_type == "blogPost" && _id == $id && defined(publishedAt) && publishedAt <= now()][0]{_id, title, "slug": slug.current, language, seo}\n': BlogPostByIdQueryResult
     '*[_type == "blogArchive" && _id == $id][0]': BlogArchiveQueryResult
-    '\n  *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()\n    && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)\n    && ($category == "" || $category in categories)\n    && ($tag == "" || $tag in tags)\n  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, title, "slug": slug.current, excerpt, featuredImage, author, publishedAt, language, categories, tags}\n': BlogPostsQueryResult
-    'count(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()\n  && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)\n  && ($category == "" || $category in categories)\n  && ($tag == "" || $tag in tags)\n])': BlogCountQueryResult
+    '\n  *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()\n    && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)\n    && ($category == "" || $category in categories)\n    && ($filterTag == "" || $filterTag in tags)\n    && ($cursorDate == "" || publishedAt < $cursorDate || (publishedAt == $cursorDate && _id > $cursorId))\n  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, _rev, title, "slug": slug.current, excerpt, featuredImage{alt, asset{_ref}}, author, publishedAt, categories[0...1]}\n': BlogPostsQueryResult
+    'count(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()\n  && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)\n  && ($category == "" || $category in categories)\n  && ($filterTag == "" || $filterTag in tags)\n])': BlogCountQueryResult
     '{\n  "categories": array::unique(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()].categories[]),\n  "tags": array::unique(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()].tags[]),\n  "recent": *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()] | order(publishedAt desc, _id asc)[0...3]{_id, title, "slug": slug.current, featuredImage, publishedAt}\n}': BlogArchiveFacetsQueryResult
     '\n  *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now() && (publishedAt > $date || publishedAt == $date && _id < $id)] | order(publishedAt asc, _id desc)[0]{_id, title, "slug": slug.current}\n': NewerBlogPostQueryResult
     '\n  *[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now() && (publishedAt < $date || publishedAt == $date && _id > $id)] | order(publishedAt desc, _id asc)[0]{_id, title, "slug": slug.current}\n': OlderBlogPostQueryResult

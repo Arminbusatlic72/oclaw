@@ -4,11 +4,13 @@
     "sourcePages": 1,
     "english": 28,
     "spanish": 0,
-    "existingSanityPosts": 2,
-    "existingSanityPages": 4,
+    "existingSanityPosts": 3,
+    "existingSanityPages": 5,
     "eligibleForApply": 27,
-    "selectedForApply": 1,
-    "slugConflicts": [],
+    "selectedForApply": 27,
+    "slugConflicts": [
+      2140
+    ],
     "missingFeaturedImages": [
       2140,
       2137,
@@ -36,12 +38,7 @@
         "https://www.oclaw.us/wp-content/uploads/2024/01/i485.pdf"
       ]
     },
-    "unsupportedContent": {
-      "2137": [
-        "figure without image (embed/widget)",
-        "iframe embed: https://www.youtube.com/embed/q0jhR1g2xjc?feature=oembed"
-      ]
-    },
+    "unsupportedContent": {},
     "seoTitles": 28,
     "seoDescriptions": 0,
     "uniqueImageUrls": 10,
@@ -74,8 +71,9 @@
         "missing image alt text",
         "complex line-break formatting"
       ],
-      "2137": [
-        "unsupported content"
+      "2140": [
+        "Sanity slug collision: wp-blog-en-2140",
+        "target ID already exists"
       ],
       "2040": [
         "missing image alt text"
@@ -6940,7 +6938,10 @@
       "externalLinks": [],
       "embeddedMedia": [],
       "unsupported": [],
-      "review": []
+      "review": [
+        "Sanity slug collision: wp-blog-en-2140",
+        "target ID already exists"
+      ]
     },
     {
       "wpId": 2137,
@@ -7204,28 +7205,36 @@
         },
         {
           "_type": "block",
-          "_key": "wp00034",
-          "style": "h3",
-          "markDefs": [],
+          "_key": "wp00035",
+          "style": "normal",
+          "markDefs": [
+            {
+              "_type": "link",
+              "_key": "wp00033",
+              "href": "https://www.youtube.com/watch?v=q0jhR1g2xjc"
+            }
+          ],
           "children": [
             {
               "_type": "span",
-              "_key": "wp00033",
-              "text": "Maintaining Your Student Status",
-              "marks": []
+              "_key": "wp00034",
+              "text": "A comprehensive guide to student visas in the USA (Video)",
+              "marks": [
+                "wp00033"
+              ]
             }
           ]
         },
         {
           "_type": "block",
-          "_key": "wp00036",
-          "style": "normal",
+          "_key": "wp00037",
+          "style": "h3",
           "markDefs": [],
           "children": [
             {
               "_type": "span",
-              "_key": "wp00035",
-              "text": "Once you arrive in the USA on a student visa, it’s important to understand your responsibilities for maintaining your student status:",
+              "_key": "wp00036",
+              "text": "Maintaining Your Student Status",
               "marks": []
             }
           ]
@@ -7238,21 +7247,11 @@
           "children": [
             {
               "_type": "span",
-              "_key": "wp00037",
-              "text": "Maintain Full-Time Enrollment",
-              "marks": [
-                "strong"
-              ]
-            },
-            {
-              "_type": "span",
               "_key": "wp00038",
-              "text": ": F-1 visa holders must maintain full-time enrollment at their academic institution during the academic year. Failure to do so could result in violation of your visa status.",
+              "text": "Once you arrive in the USA on a student visa, it’s important to understand your responsibilities for maintaining your student status:",
               "marks": []
             }
-          ],
-          "listItem": "bullet",
-          "level": 1
+          ]
         },
         {
           "_type": "block",
@@ -7263,7 +7262,7 @@
             {
               "_type": "span",
               "_key": "wp00040",
-              "text": "Keep Your Documents Valid",
+              "text": "Maintain Full-Time Enrollment",
               "marks": [
                 "strong"
               ]
@@ -7271,7 +7270,7 @@
             {
               "_type": "span",
               "_key": "wp00041",
-              "text": ": Ensure that your passport, visa, and Form I-20 (or DS-2019) remain valid at all times. If any of these documents are set to expire, you must take steps to renew them in a timely manner.",
+              "text": ": F-1 visa holders must maintain full-time enrollment at their academic institution during the academic year. Failure to do so could result in violation of your visa status.",
               "marks": []
             }
           ],
@@ -7287,7 +7286,7 @@
             {
               "_type": "span",
               "_key": "wp00043",
-              "text": "Adhere to Visa Restrictions",
+              "text": "Keep Your Documents Valid",
               "marks": [
                 "strong"
               ]
@@ -7295,7 +7294,7 @@
             {
               "_type": "span",
               "_key": "wp00044",
-              "text": ": Student visas come with certain restrictions, such as limitations on off-campus employment. Make sure you understand and comply with these restrictions to avoid any issues with your visa status.",
+              "text": ": Ensure that your passport, visa, and Form I-20 (or DS-2019) remain valid at all times. If any of these documents are set to expire, you must take steps to renew them in a timely manner.",
               "marks": []
             }
           ],
@@ -7311,7 +7310,7 @@
             {
               "_type": "span",
               "_key": "wp00046",
-              "text": "Report Changes to Your School",
+              "text": "Adhere to Visa Restrictions",
               "marks": [
                 "strong"
               ]
@@ -7319,6 +7318,30 @@
             {
               "_type": "span",
               "_key": "wp00047",
+              "text": ": Student visas come with certain restrictions, such as limitations on off-campus employment. Make sure you understand and comply with these restrictions to avoid any issues with your visa status.",
+              "marks": []
+            }
+          ],
+          "listItem": "bullet",
+          "level": 1
+        },
+        {
+          "_type": "block",
+          "_key": "wp00051",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "wp00049",
+              "text": "Report Changes to Your School",
+              "marks": [
+                "strong"
+              ]
+            },
+            {
+              "_type": "span",
+              "_key": "wp00050",
               "text": ": If there are any changes to your academic program or personal information (such as a change of address), you must report these changes to your designated school official (DSO) within the required timeframe.",
               "marks": []
             }
@@ -7328,13 +7351,13 @@
         },
         {
           "_type": "block",
-          "_key": "wp00050",
+          "_key": "wp00053",
           "style": "normal",
           "markDefs": [],
           "children": [
             {
               "_type": "span",
-              "_key": "wp00049",
+              "_key": "wp00052",
               "text": "Obtaining a student visa for the USA may seem like a daunting task, but with careful planning and preparation, it is entirely achievable. By understanding the application process, fulfilling your visa requirements, and maintaining your student status, you can embark on an exciting educational journey in the USA with confidence. So, take the first step towards your dreams and start your visa application process today!",
               "marks": []
             }
@@ -7366,18 +7389,12 @@
         "openGraphImageUrl": null
       },
       "internalLinks": [],
-      "externalLinks": [],
-      "embeddedMedia": [
-        "figure without image (embed/widget)",
-        "iframe embed: https://www.youtube.com/embed/q0jhR1g2xjc?feature=oembed"
+      "externalLinks": [
+        "https://www.youtube.com/watch?v=q0jhR1g2xjc"
       ],
-      "unsupported": [
-        "figure without image (embed/widget)",
-        "iframe embed: https://www.youtube.com/embed/q0jhR1g2xjc?feature=oembed"
-      ],
-      "review": [
-        "unsupported content"
-      ]
+      "embeddedMedia": [],
+      "unsupported": [],
+      "review": []
     },
     {
       "wpId": 2121,
