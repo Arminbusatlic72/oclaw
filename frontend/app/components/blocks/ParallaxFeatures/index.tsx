@@ -1,13 +1,12 @@
 'use client'
 
 import {useRef} from 'react'
-import Image from 'next/image'
+import Image from '@/app/components/SanityImage'
 import {stegaClean} from '@sanity/client/stega'
 
 import ScrollReveal from '@/components/animations/ScrollReveal'
 import useParallax from '@/hooks/useParallax'
 import {ExtractPageBuilderType} from '@/sanity/lib/types'
-import {urlForImage} from '@/sanity/lib/utils'
 import ResolvedLink from '@/app/components/ResolvedLink'
 import type {Locale} from '@/lib/i18n'
 
@@ -50,6 +49,7 @@ export default function ParallaxFeatures({block, locale = 'en'}: ParallaxFeature
   const mutedClass = isDark ? 'text-slate-300' : 'text-slate-600'
   const columnCount = columnMap(columns ?? undefined)
   const gridColumnsClass = gridColumnClasses[columnCount]
+  const imageSizes = `(min-width: 1280px) ${(1200 - (columnCount - 1) * 40) / columnCount}px, (min-width: 1024px) calc((100vw - ${80 + (columnCount - 1) * 40}px) / ${columnCount}), calc(100vw - max(40px, 8vw))`
 
   return (
     <section aria-labelledby={sectionId} className={`py-16 sm:py-24 ${sectionClass}`}>
@@ -68,7 +68,7 @@ export default function ParallaxFeatures({block, locale = 'en'}: ParallaxFeature
 
         <div className={`mt-14 grid gap-8 sm:gap-10 ${gridColumnsClass}`}>
           {normalizedFeatures.map((feature, index) => (
-            <ParallaxCard key={feature._key ?? `${feature.title}-${index}`} feature={feature} locale={locale} />
+            <ParallaxCard key={feature._key ?? `${feature.title}-${index}`} feature={feature} locale={locale} imageSizes={imageSizes} />
           ))}
         </div>
       </div>
@@ -76,14 +76,13 @@ export default function ParallaxFeatures({block, locale = 'en'}: ParallaxFeature
   )
 }
 
-function ParallaxCard({feature, locale}: {feature: ParallaxFeature; locale: Locale}) {
+function ParallaxCard({feature, locale, imageSizes}: {feature: ParallaxFeature; locale: Locale; imageSizes: string}) {
   const imageRef = useRef<HTMLDivElement>(null)
 
   // Use parallax only if we have an image (hook handles null refs gracefully)
   useParallax(imageRef, 0.12)
 
-  const imageUrl =
-    feature.image?.asset?.url || (feature.image ? urlForImage(feature.image).url() : null)
+  const imageId = feature.image?.asset?._id
 
   return (
     <ScrollReveal
@@ -91,14 +90,17 @@ function ParallaxCard({feature, locale}: {feature: ParallaxFeature; locale: Loca
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
     >
       {/* Image with parallax */}
-      {imageUrl && (
+      {imageId && (
         <div
           ref={imageRef}
           className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
           style={{willChange: 'transform'}}
         >
           <Image
-            src={imageUrl}
+            id={imageId}
+            width={960}
+            sizes={imageSizes}
+            crop={feature.image?.crop}
             alt={stegaClean(feature.image?.alt || 'Feature image')}
             fill
             className="object-cover"

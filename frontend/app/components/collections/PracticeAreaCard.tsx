@@ -76,6 +76,6 @@ export default function PracticeAreaCard({area, locale}: {area: PracticeAreaCard
   if (!area.slug) return null
   const href = collectionPath('practiceArea', locale, area.slug)
   const LibraryIcon = area.iconName && area.iconName in iconLibrary ? iconLibrary[area.iconName as keyof typeof iconLibrary] : null
-  const content = <><span className="practice-card-icon">{LibraryIcon ? <LibraryIcon size={48} strokeWidth={1.3} aria-hidden="true" /> : area.icon?.asset?._ref ? <Image id={area.icon.asset._ref} alt={area.icon.alt || ''} width={64} className="h-14 w-14 object-contain" /> : <Scale size={48} strokeWidth={1.3} aria-hidden="true" />}</span><h3>{area.title}</h3>{area.shortDescription && <p>{area.shortDescription}</p>}</>
+  const content = <><span className="practice-card-icon">{LibraryIcon ? <LibraryIcon size={48} strokeWidth={1.3} aria-hidden="true" /> : area.icon?.asset?._ref ? <Image id={area.icon.asset._ref} alt={area.icon.alt || ''} width={64} sizes="56px" className="h-14 w-14 object-contain" /> : <Scale size={48} strokeWidth={1.3} aria-hidden="true" />}</span><h3>{area.title}</h3>{area.shortDescription && <p>{area.shortDescription}</p>}</>
   return <article className="practice-card"><Link href={href} className="practice-card-link">{content}</Link></article>
 }

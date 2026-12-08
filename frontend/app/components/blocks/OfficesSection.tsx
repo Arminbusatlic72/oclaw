@@ -38,7 +38,7 @@ export default async function OfficesSection({block, locale}: {block: Block; loc
             {mapSrc ? <div className="home-office-visual home-office-map">
               <iframe src={mapSrc} title={`${office.name} — ${mapAddress}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
             </div> : <Link className="home-office-visual" href={href} aria-label={office.name || undefined}>
-              {office.image?.asset?._ref ? <SanityImage id={office.image.asset._ref} alt={office.image.alt || office.name || ''} width={900} className="home-office-image" /> : <span className="home-office-image-fallback"><MapPin size={44} strokeWidth={1.3} /></span>}
+              {office.image?.asset?._ref ? <SanityImage id={office.image.asset._ref} alt={office.image.alt || office.name || ''} width={720} sizes="(max-width: 714px) calc(100vw - max(40px, 8vw)), (max-width: 1098px) calc(45vw - 12px), min(29vw, 386px)" crop={office.image.crop} hotspot={office.image.hotspot} positionFromHotspot className="home-office-image" /> : <span className="home-office-image-fallback"><MapPin size={44} strokeWidth={1.3} /></span>}
             </Link>}
             <div className="home-office-content">
               <h3><Link href={href}>{office.name}</Link></h3>

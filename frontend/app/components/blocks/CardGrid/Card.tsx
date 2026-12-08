@@ -1,7 +1,6 @@
-import Image from 'next/image'
+import Image from '@/app/components/SanityImage'
 
 import {CardGridCard} from '@/sanity/lib/types'
-import {urlForImage} from '@/sanity/lib/utils'
 import {linkResolver} from '@/sanity/lib/utils'
 import ResolvedLink from '@/app/components/ResolvedLink'
 import type {Locale} from '@/lib/i18n'
@@ -9,14 +8,11 @@ import type {Locale} from '@/lib/i18n'
 type CardProps = {
   card: CardGridCard
   locale: Locale
+  imageSizes: string
 }
 
-const imageSizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
-
-export default function Card({card, locale}: CardProps) {
-  const imageUrl = card.image
-    ? urlForImage(card.image)?.width(900).height(700).fit('crop').auto('format').url()
-    : undefined
+export default function Card({card, locale, imageSizes}: CardProps) {
+  const imageId = card.image?.asset?._id
   const ctaLabel = card.cta?.label
   const ctaLink = card.cta?.link
   const ctaUrl = linkResolver(ctaLink || undefined) || (typeof card.cta?.url === 'string' ? card.cta.url : undefined)
@@ -25,10 +21,15 @@ export default function Card({card, locale}: CardProps) {
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-      {imageUrl && (
+      {imageId && (
         <div className="relative aspect-4/3 w-full overflow-hidden bg-slate-900/5">
           <Image
-            src={imageUrl}
+            id={imageId}
+            width={900}
+            height={700}
+            crop={card.image?.crop}
+            hotspot={card.image?.hotspot ?? {x: 0.5, y: 0.5}}
+            mode="cover"
             alt={card.image?.alt || card.title}
             fill
             sizes={imageSizes}

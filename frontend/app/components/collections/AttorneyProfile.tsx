@@ -185,7 +185,13 @@ export default function AttorneyProfile({
                 <SanityImage
                   id={person.profileImage.asset._ref}
                   alt={person.profileImage.alt || person.fullName || ''}
-                  width={800}
+                  width={320}
+                  sizes="(max-width: 767px) min(320px, calc(92vw - 56px)), (max-width: 1000px) 204px, 252px"
+                  quality={85}
+                  crop={person.profileImage.crop}
+                  hotspot={person.profileImage.hotspot}
+                  positionFromHotspot
+                  loading="eager"
                   mode="cover"
                 />
               ) : (
@@ -413,7 +419,7 @@ export default function AttorneyProfile({
                     .filter((cert) => cert.asset?._ref)
                     .map((cert) => (
                       <li key={cert._key}>
-                        <SanityImage id={cert.asset!._ref!} alt={cert.alt || ''} width={300} />
+                        <SanityImage id={cert.asset!._ref!} alt={cert.alt || ''} width={300} sizes="(max-width: 599px) 40vw, min(20vw, 220px)" crop={cert.crop} hotspot={cert.hotspot} />
                       </li>
                     ))}
                 </ul>

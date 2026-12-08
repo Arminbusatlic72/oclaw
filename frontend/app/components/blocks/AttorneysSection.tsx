@@ -98,7 +98,12 @@ export default async function AttorneysSection({block, locale}: {block: Block; l
                       <SanityImage
                         id={person.profileImage.asset._ref}
                         alt={person.profileImage.alt || person.fullName}
-                        width={720}
+                        width={480}
+                        sizes="(max-width: 599px) min(432px, calc(100vw - max(40px, 8vw))), (max-width: 1100px) calc(45vw - 16px), min(21vw, 280px)"
+                        quality={85}
+                        crop={person.profileImage.crop}
+                        hotspot={person.profileImage.hotspot}
+                        positionFromHotspot
                         className="attorneys-showcase-photo"
                       />
                     ) : (

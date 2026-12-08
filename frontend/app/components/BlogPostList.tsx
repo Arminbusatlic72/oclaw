@@ -66,7 +66,7 @@ export default function BlogPostList({initialPosts, initialHasMore, locale, filt
       const category = post.categories?.[0]
       return <article key={post._id} className="blog-archive-post">
         {post.featuredImage?.asset?._ref && <Link prefetch={false} href={href} className="blog-post-image-link" tabIndex={-1} aria-hidden="true">
-          <Image id={post.featuredImage.asset._ref} alt={post.featuredImage.alt || ''} width={1200} sizes="(max-width: 700px) 92vw, (max-width: 900px) 60vw, (max-width: 1280px) 65vw, 800px" loading="lazy" className="blog-post-image" />
+          <Image id={post.featuredImage.asset._ref} alt={post.featuredImage.alt || ''} width={840} sizes="(max-width: 700px) calc(100vw - max(40px, 8vw)), (max-width: 900px) 56vw, min(62vw, 820px)" crop={post.featuredImage.crop} hotspot={post.featuredImage.hotspot} positionFromHotspot loading="lazy" className="blog-post-image" />
         </Link>}
         <div className="blog-post-meta">
           <span>{isSpanish ? 'POR' : 'BY'} <strong>{post.author || category || (isSpanish ? 'EQUIPO LEGAL' : 'LEGAL TEAM')}</strong></span>

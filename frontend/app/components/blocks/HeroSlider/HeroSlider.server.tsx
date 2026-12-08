@@ -9,9 +9,10 @@ import HeroSliderClient from './HeroSliderClient'
 type HeroSliderProps = {
   block: HeroSliderSection
   locale?: Locale
+  index: number
 }
 
-export default async function HeroSlider({block, locale = 'en'}: HeroSliderProps) {
+export default async function HeroSlider({block, locale = 'en', index}: HeroSliderProps) {
   const slides = block.slides ?? []
   if (!slides.length) {
     return null
@@ -47,6 +48,7 @@ export default async function HeroSlider({block, locale = 'en'}: HeroSliderProps
     <section className="site-hero" aria-label={locale === 'es' ? 'Carrusel principal' : 'Hero slider'}>
       <HeroSliderClient
         slides={slides}
+        prioritize={index === 0}
         locale={locale}
         layout={block.layout ?? 'classic'}
         enhancedClassic={block.enhancedClassic ?? false}

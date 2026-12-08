@@ -1,5 +1,6 @@
 import {archivePath} from './blog-routing'
 import type {Locale} from './i18n'
+import type {SanityImageCrop, SanityImageHotspot} from '@/sanity.types'
 
 export type BlogListPost = {
   _id: string
@@ -9,7 +10,12 @@ export type BlogListPost = {
   author: string | null
   publishedAt: string | null
   categories: string[] | null
-  featuredImage: {alt?: string | null; asset?: {_ref?: string} | null} | null
+  featuredImage: {
+    alt?: string | null
+    asset?: {_ref?: string} | null
+    crop?: SanityImageCrop | null
+    hotspot?: SanityImageHotspot | null
+  } | null
 }
 
 type BlogFilters = {search?: string; category?: string; tag?: string}

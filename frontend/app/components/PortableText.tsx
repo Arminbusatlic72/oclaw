@@ -34,10 +34,13 @@ export default function CustomPortableText({
               id={value.asset._ref}
               alt={value.alt || ''}
               width={672}
+              sizes="min(calc(100vw - 40px), 672px)"
               crop={value.crop}
+              hotspot={value.hotspot}
               mode="cover"
               className="rounded-sm"
             />
+            {value.caption && <figcaption>{value.caption}</figcaption>}
           </figure>
         )
       },

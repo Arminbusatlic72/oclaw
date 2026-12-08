@@ -17,10 +17,13 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [75, 85],
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'cdn.sanity.io',
-      },
+      ...(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID && process.env.NEXT_PUBLIC_SANITY_DATASET
+        ? [{
+            protocol: 'https' as const,
+            hostname: 'cdn.sanity.io',
+            pathname: `/images/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID}/${process.env.NEXT_PUBLIC_SANITY_DATASET}/**`,
+          }]
+        : []),
     ],
   },
 }

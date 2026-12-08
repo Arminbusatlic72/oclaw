@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+
 import {useEffect, useMemo, useState} from 'react'
 import {ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Star} from 'lucide-react'
 import {stegaClean} from '@sanity/client/stega'
@@ -8,6 +10,8 @@ import {useReducedMotion} from 'framer-motion'
 import SanityImage from '@/app/components/SanityImage'
 import type {GoogleReviewsPayload, PublicReview} from '@/lib/google-reviews'
 import type {ExtractPageBuilderType} from '@/sanity/lib/types'
+
+const backgroundSizes = '(max-width: 767px) calc(100vw - 24px), calc(100vw - 2 * clamp(24px, 3vw, 48px))'
 
 type TestimonialsBlock = ExtractPageBuilderType<'testimonialsSection'>
 
@@ -130,13 +134,22 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
           <SanityImage
             id={block.backgroundImage.asset._id}
             alt={block.backgroundImage.alt || ''}
-            width={2000}
+            width={1200}
+            sizes={backgroundSizes}
             crop={block.backgroundImage.crop}
             hotspot={block.backgroundImage.hotspot}
             mode="cover"
             className="testimonials-background"
           />
-        ) : null}
+        ) : (
+          <Image
+            src="/images/testimonial-lady-justice.png"
+            alt=""
+            fill
+            sizes={backgroundSizes}
+            className="testimonials-background object-right"
+          />
+        )}
         <div className="testimonials-shade" aria-hidden="true" />
 
         <div className="testimonials-content">
@@ -159,13 +172,14 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                     {review.authorPhotoUrl ? (
                       // Google supplies this avatar together with the required author attribution.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={review.authorPhotoUrl} alt="" referrerPolicy="no-referrer" />
+                      <img src={review.authorPhotoUrl} alt="" width={36} height={36} loading="lazy" referrerPolicy="no-referrer" />
                     ) : review.photo?.asset?._id ? (
                       <SanityImage
                         id={review.photo.asset._id}
                         alt={review.photo.alt || ''}
-                        width={128}
-                        height={128}
+                        width={72}
+                        height={72}
+                        sizes="36px"
                         crop={review.photo.crop}
                         hotspot={review.photo.hotspot}
                         mode="cover"

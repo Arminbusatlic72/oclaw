@@ -8,7 +8,12 @@ export type AttorneyCardData = {
   fullName: string | null
   slug: string | null
   professionalTitle?: string | null
-  profileImage?: {asset?: {_ref?: string | null} | null; alt?: string | null} | null
+  profileImage?: {
+    asset?: {_ref?: string | null} | null
+    alt?: string | null
+    crop?: import('@/sanity.types').SanityImageCrop | null
+    hotspot?: import('@/sanity.types').SanityImageHotspot | null
+  } | null
   shortBiography?: string | null
   socialLinks?: Array<{_key?: string; label?: string | null; url?: string | null}> | null
 }
@@ -19,7 +24,7 @@ export default function AttorneyCard({person, locale}: {person: AttorneyCardData
   return <article className="attorney-card">
     <Link href={href} className="attorney-card-portrait" aria-label={person.fullName}>
       {person.profileImage?.asset?._ref
-        ? <SanityImage id={person.profileImage.asset._ref} alt={person.profileImage.alt || person.fullName} width={720} className="attorney-card-photo" />
+        ? <SanityImage id={person.profileImage.asset._ref} alt={person.profileImage.alt || person.fullName} width={600} sizes="(max-width: 650px) calc(100vw - max(40px, 8vw)), min(46vw, 588px)" quality={85} crop={person.profileImage.crop} hotspot={person.profileImage.hotspot} positionFromHotspot className="attorney-card-photo" />
         : <span className="attorney-card-photo-empty" aria-hidden="true" />}
     </Link>
     <div className="attorney-card-content">

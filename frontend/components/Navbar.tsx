@@ -1,13 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/app/components/SanityImage'
 import {usePathname} from 'next/navigation'
 import {useEffect, useState} from 'react'
 import {ChevronDown, Menu} from 'lucide-react'
 
 import type {NavigationData, NavItem} from '@/lib/queries/navigation'
-import {urlForImage} from '@/sanity/lib/utils'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -117,11 +116,9 @@ export default function Navbar({
     return () => window.removeEventListener('scroll', updateScroll)
   }, [])
 
-  const logoUrl = data.logo
-    ? urlForImage(data.logo)?.width(634).fit('max').url()
-    : undefined
+  const logoId = data.logo?.asset?._id
   const logoAspectRatio = data.logo?.asset?.metadata?.dimensions?.aspectRatio
-  const isMarkOnly = Boolean(logoUrl && logoAspectRatio && logoAspectRatio < 2.4)
+  const isMarkOnly = Boolean(logoId && logoAspectRatio && logoAspectRatio < 2.4)
   const ctaAlreadyInNavigation = data.navItems.some(
     (item) => item.href === data.ctaHref || item.externalUrl === data.ctaHref,
   )
@@ -130,15 +127,16 @@ export default function Navbar({
     <header className={`site-header${isHomepage ? ' site-header-home' : ''}${scrolled ? ' site-header-scrolled' : ''}`}>
       <div className="site-header-inner">
         <Link href={localePath(locale)} className="site-header-logo" aria-label={dictionary[locale].home}>
-          {logoUrl ? (
+          {logoId ? (
             <span className={`site-header-logo-box${isMarkOnly ? ' site-header-logo-box-mark' : ''}`}>
               <Image
-                src={logoUrl}
+                id={logoId}
+                width={isMarkOnly ? 160 : 420}
                 alt={data.logo?.alt || siteTitle}
                 fill
                 sizes={isMarkOnly ? '(max-width: 1279px) 131px, 158px' : '(max-width: 1279px) 285px, 413px'}
                 className="object-contain"
-                priority
+                loading="eager"
               />
             </span>
           ) : (

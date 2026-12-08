@@ -1,16 +1,17 @@
 'use client'
 
 import {useCallback, useEffect, useMemo, useState} from 'react'
-import Image from 'next/image'
+import Image from '@/app/components/SanityImage'
 import {ArrowUpRight, CalendarDays, MessageSquare} from 'lucide-react'
 
 import type {Locale} from '@/lib/i18n'
 import {HeroSliderSlide, type HeroPracticeArea} from '@/sanity/lib/types'
-import {linkResolver, urlForImage} from '@/sanity/lib/utils'
+import {linkResolver} from '@/sanity/lib/utils'
 import ResolvedLink from '@/app/components/ResolvedLink'
 
 type HeroSliderClientProps = {
   slides: HeroSliderSlide[]
+  prioritize: boolean
   locale: Locale
   layout: 'classic' | 'immigration'
   primaryCtaVariant?: 'default' | 'prominent'
@@ -24,10 +25,12 @@ type HeroSliderClientProps = {
   showArrows: boolean
 }
 
-const sizes = '(max-width: 1279px) 100vw, 60vw'
+// The tall mobile crop needs more source pixels than the image box width.
+const classicSizes = '(max-width: 1279px) 100vw, 60vw'
 
 export default function HeroSliderClient({
   slides,
+  prioritize,
   locale,
   layout,
   enhancedClassic,
@@ -45,17 +48,15 @@ export default function HeroSliderClient({
       ?.map((slide, index) => ({
         ...slide,
         id: slide._key ?? `hero-slide-${index}`,
-        imageUrl: slide.image
-          ? urlForImage(slide.image)?.width(1800).auto('format').url()
-          : undefined,
-        badgeUrl: slide.awardBadge?.asset
-          ? urlForImage(slide.awardBadge)?.width(560).auto('format').url()
-          : undefined,
+        imageId: slide.image?.asset?._id,
+        badgeId: slide.awardBadge?.asset?._id,
       }))
-      .filter((slide) => slide.title || slide.subtitle || slide.description || slide.imageUrl)
+      .filter((slide) => slide.title || slide.subtitle || slide.description || slide.imageId)
   }, [slides])
 
   const [currentIndex, setCurrentIndex] = useState(0)
+
+  const [requestedSlides, setRequestedSlides] = useState<Set<number>>(() => new Set([0]))
 
   const slideCount = preparedSlides.length
   const intervalMs = Math.max(1000, autoplayInterval ?? 5000)
@@ -83,6 +84,15 @@ export default function HeroSliderClient({
           slide: (number: number) => `Show slide ${number}`,
         }
 
+  const requestSlide = useCallback((index: number) => {
+    setRequestedSlides((requested) => requested.has(index) ? requested : new Set(requested).add(index))
+  }, [])
+
+  const goToSlide = useCallback((index: number) => {
+    requestSlide(index)
+    setCurrentIndex(index)
+  }, [requestSlide])
+
   useEffect(() => {
     if (
       !autoplay ||
@@ -92,22 +102,15 @@ export default function HeroSliderClient({
       return
     }
 
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % slideCount)
-    }, intervalMs)
+    const nextIndex = (currentIndex + 1) % slideCount
+    const warmup = window.setTimeout(() => requestSlide(nextIndex), Math.max(intervalMs - 900, 500))
+    const timer = window.setTimeout(() => goToSlide(nextIndex), intervalMs)
 
-    return () => clearInterval(timer)
-  }, [autoplay, intervalMs, slideCount])
-
-  const handlePrev = useCallback(() => {
-    if (slideCount <= 1) return
-    setCurrentIndex((prev) => (prev - 1 + slideCount) % slideCount)
-  }, [slideCount])
-
-  const handleNext = useCallback(() => {
-    if (slideCount <= 1) return
-    setCurrentIndex((prev) => (prev + 1) % slideCount)
-  }, [slideCount])
+    return () => {
+      window.clearTimeout(warmup)
+      window.clearTimeout(timer)
+    }
+  }, [autoplay, currentIndex, goToSlide, intervalMs, requestSlide, slideCount])
 
   if (!slideCount) {
     return null
@@ -129,6 +132,8 @@ export default function HeroSliderClient({
           >
           {preparedSlides.map((slide, index) => {
             const isActive = index === currentIndex
+            const isPrimaryImage = index === 0 && prioritize
+            const renderImage = isActive || requestedSlides.has(index)
             const ctaHref = linkResolver(slide.cta?.link) || slide.cta?.url
             const primaryCtaContent = isProminentCta ? (
               <>
@@ -153,8 +158,8 @@ export default function HeroSliderClient({
             const badgeDimensions = slide.awardBadge?.asset?.metadata?.dimensions
             const badgeHeight =
               badgeDimensions?.width && badgeDimensions?.height
-                ? Math.round((280 * badgeDimensions.height) / badgeDimensions.width)
-                : 140
+                ? Math.round((100 * badgeDimensions.height) / badgeDimensions.width)
+                : 50
             return (
               <article
                 key={slide.id}
@@ -162,15 +167,18 @@ export default function HeroSliderClient({
                 aria-hidden={!isActive}
                 inert={!isActive}
               >
-                {slide.imageUrl && (
+                {slide.imageId && renderImage && (
                   <div className="site-hero-image">
                     <Image
-                      src={slide.imageUrl}
+                      id={slide.imageId}
+                      width={960}
+                      crop={slide.image?.crop}
+                      lqip={slide.imageId.endsWith('-jpg') && !slide.image?.crop ? slide.image?.asset?.metadata?.lqip : undefined}
                       alt={slide.image?.alt || slide.title || 'Hero slide image'}
                       fill
-                      sizes={isImmigration ? '100vw' : sizes}
-                      priority={index === 0}
-                      loading={index === 0 ? undefined : 'lazy'}
+                      sizes={isImmigration ? '100vw' : classicSizes}
+                      fetchPriority={isPrimaryImage ? 'high' : isActive ? undefined : 'low'}
+                      loading={index === 0 && !prioritize ? 'lazy' : 'eager'}
                       quality={85}
                       className="object-cover"
                     />
@@ -192,7 +200,7 @@ export default function HeroSliderClient({
                     }
                   >
                     {(isImmigration || (isEnhancedClassic && showAwardBadge)) &&
-                      slide.badgeUrl &&
+                      slide.badgeId &&
                       (badgeHref ? (
                         <a
                           href={badgeHref}
@@ -203,19 +211,27 @@ export default function HeroSliderClient({
                           className="site-hero-badge-link"
                         >
                           <Image
-                            src={slide.badgeUrl}
+                            id={slide.badgeId}
                             alt={slide.awardBadge?.alt || ''}
-                            width={280}
-                            height={badgeHeight}
+                            width={160}
+                            sizes="(max-width: 599px) min(88px, 30vw), min(100px, 30vw)"
+                            quality={85}
+                            loading={isPrimaryImage ? 'eager' : 'lazy'}
+                            htmlWidth={100}
+                            htmlHeight={badgeHeight}
                             className="site-hero-badge"
                           />
                         </a>
                       ) : (
                         <Image
-                          src={slide.badgeUrl}
+                          id={slide.badgeId}
                           alt={slide.awardBadge?.alt || ''}
-                          width={280}
-                          height={badgeHeight}
+                          width={160}
+                          sizes="(max-width: 599px) min(88px, 30vw), min(100px, 30vw)"
+                          quality={85}
+                          loading={isPrimaryImage ? 'eager' : 'lazy'}
+                          htmlWidth={100}
+                          htmlHeight={badgeHeight}
                           className="site-hero-badge"
                         />
                       ))}
@@ -313,7 +329,7 @@ export default function HeroSliderClient({
           <>
           <button
             type="button"
-            onClick={handlePrev}
+            onClick={() => goToSlide((currentIndex - 1 + slideCount) % slideCount)}
             aria-label={labels.previous}
             className="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full border border-brand/70 bg-ink/70 p-2 text-white transition hover:bg-brand hover:text-ink"
           >
@@ -329,7 +345,7 @@ export default function HeroSliderClient({
           </button>
           <button
             type="button"
-            onClick={handleNext}
+            onClick={() => goToSlide((currentIndex + 1) % slideCount)}
             aria-label={labels.next}
             className="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full border border-brand/70 bg-ink/70 p-2 text-white transition hover:bg-brand hover:text-ink"
           >
@@ -353,7 +369,7 @@ export default function HeroSliderClient({
                 key={`dot-${dotIndex}`}
                 type="button"
                 aria-label={labels.slide(dotIndex + 1)}
-                onClick={() => setCurrentIndex(dotIndex)}
+                onClick={() => goToSlide(dotIndex)}
                 className={`h-1.5 w-8 transition-all ${
                   dotIndex === currentIndex ? 'bg-brand' : 'bg-white/40'
                 }`}

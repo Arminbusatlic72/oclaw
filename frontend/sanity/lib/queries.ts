@@ -34,13 +34,13 @@ const pageFields = /* groq */ `
   "pageBuilder": pageBuilder[]{
     ...,
     _type == "callToAction" => {..., button{..., ${linkFields}}},
-    _type == "heroSlider" => {..., slides[]{..., image{..., asset->{_id, metadata{dimensions{width,height}}}}, awardBadge{..., asset->{_id, metadata{dimensions{width,height}}}, ${linkFields}}, cta{..., ${linkFields}}, secondaryCta{..., ${linkFields}}}},
-    _type == "cardGrid" => {..., cards[]{..., image{..., asset->{_id,url}}, cta{..., ${linkFields}}}},
+    _type == "heroSlider" => {..., slides[]{..., image{..., asset->{_id, metadata{lqip}}}, awardBadge{..., asset->{_id, metadata{dimensions{width,height}}}, ${linkFields}}, cta{..., ${linkFields}}, secondaryCta{..., ${linkFields}}}},
+    _type == "cardGrid" => {..., cards[]{..., image{..., asset->{_id}}, cta{..., ${linkFields}}}},
     _type == "processSteps" => {..., button{..., ${linkFields}}},
-    _type == "parallaxFeatures" => {..., features[]{..., image{..., asset->{_id,_ref,url}}, cta{..., ${linkFields}}}},
+    _type == "parallaxFeatures" => {..., features[]{..., image{..., asset->{_id}}, cta{..., ${linkFields}}}},
     _type == "infoSection" => {..., content[]{..., markDefs[]{..., _type == "link" => {page->{_id, language, "slug": slug.current}}}}},
-    _type == "whyChooseUs" => {..., image{..., asset->{_id,url}}, highlights[]{...}, ctaLink{${dereferencedLinkFields}}, body[]{..., markDefs[]{..., _type == "link" => {page->{_id, language, "slug": slug.current}}}}},
-    _type == "editorialSection" => {..., image{..., asset->{_id,url}}, body[]{..., markDefs[]{..., _type == "link" => {page->{_id, language, "slug": slug.current}}}}},
+    _type == "whyChooseUs" => {..., image{..., asset->{_id}}, highlights[]{...}, ctaLink{${dereferencedLinkFields}}, body[]{..., markDefs[]{..., _type == "link" => {page->{_id, language, "slug": slug.current}}}}},
+    _type == "editorialSection" => {..., image{..., asset->{_id}}, body[]{..., markDefs[]{..., _type == "link" => {page->{_id, language, "slug": slug.current}}}}},
     _type == "ctaBanner" => {..., button{..., ${linkFields}}},
     _type == "contactInfoCards" => {..., cards[]{..., office->{_id, name, language, streetAddress, addressLine2, city, state, postalCode, country, phone, email, mapUrl, "attorneys": *[_type == "attorney" && language == ^.language && ^._id in offices[]._ref] | order(displayOrder asc, fullName asc){_id, fullName, "slug": slug.current}}, ${linkFields}}},
     _type == "contactForm" => {..., privacyPolicyLink{..., page->{_id, _type, language, "slug": slug.current}}},
@@ -103,7 +103,7 @@ export const blogPostsQuery = defineQuery(`
     && ($category == "" || $category in categories)
     && ($filterTag == "" || $filterTag in tags)
     && ($cursorDate == "" || publishedAt < $cursorDate || (publishedAt == $cursorDate && _id > $cursorId))
-  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, _rev, title, "slug": slug.current, excerpt, featuredImage{alt, asset{_ref}}, author, publishedAt, categories[0...1]}
+  ] | order(publishedAt desc, _id asc)[$start...$end]{_id, _rev, title, "slug": slug.current, excerpt, featuredImage{alt, crop, hotspot, asset{_ref}}, author, publishedAt, categories[0...1]}
 `)
 export const blogCountQuery = defineQuery(`count(*[_type == "blogPost" && language == $language && defined(slug.current) && defined(publishedAt) && publishedAt <= now()
   && ($search == "" || title match $searchPattern || excerpt match $searchPattern || author match $searchPattern)

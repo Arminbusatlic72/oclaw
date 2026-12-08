@@ -34,7 +34,8 @@ export default function EditorialSection({block}: {block: EditorialSectionBlock}
             <SanityImage
               id={block.image.asset._id}
               alt={block.image.alt || ''}
-              width={1600}
+              width={720}
+              sizes="(max-width: 767px) calc(100vw - max(40px, 8vw) - 16px), min(calc(43vw - 10px), 552px)"
               crop={block.image.crop}
               hotspot={block.image.hotspot}
               mode="cover"

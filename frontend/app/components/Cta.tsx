@@ -69,8 +69,10 @@ export default function CTA({block, locale = 'en'}: CtaProps) {
             >
               <Image
                 id={image.asset._ref}
-                alt="Section image"
+                alt=""
                 width={704}
+                sizes="(max-width: 767px) calc(100vw - max(40px, 8vw)), min(46vw, 600px)"
+                hotspot={image.hotspot}
                 crop={image.crop}
                 mode="cover"
                 className="h-full w-full object-cover"

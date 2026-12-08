@@ -7,11 +7,13 @@ import {sanityFetch} from '@/sanity/lib/live'
 import {newerBlogPostQuery, olderBlogPostQuery} from '@/sanity/lib/queries'
 import {resolveOpenGraphImage} from '@/sanity/lib/utils'
 
+const articleImageSizes = 'min(calc(100vw - 32px), 768px)'
+
 type Post = NonNullable<Awaited<ReturnType<typeof import('@/lib/blog').getPublishedPost>>>
 
 function ArticleBody({body, locale}: {body: Post['body']; locale: Locale}) {
   const components: PortableTextComponents = {
-    types: {image: ({value}) => value.asset?._ref ? <figure className="my-8"><Image id={value.asset._ref} alt={value.alt || ''} width={900} className="w-full rounded-lg" />{value.caption && <figcaption className="mt-2 text-sm text-slate-500">{value.caption}</figcaption>}</figure> : null},
+    types: {image: ({value}) => value.asset?._ref ? <figure className="my-8"><Image id={value.asset._ref} alt={value.alt || ''} width={768} sizes={articleImageSizes} crop={value.crop} hotspot={value.hotspot} className="w-full rounded-lg" />{value.caption && <figcaption className="mt-2 text-sm text-slate-500">{value.caption}</figcaption>}</figure> : null},
     marks: {link: ({children, value}) => {
       const target = value.page
       const href = target?._id && target.slug && (target.language === locale || (locale === 'en' && !target.language)) ? postPath(locale, target.slug) : value.href
@@ -44,7 +46,7 @@ export default async function BlogArticle({post, locale}: {post: Post; locale: L
     <nav aria-label={locale === 'es' ? 'Ruta de navegación' : 'Breadcrumb'} className="mb-8 text-sm text-slate-600"><Link href={locale === 'es' ? '/es/' : '/'}>{locale === 'es' ? 'Inicio' : 'Home'}</Link> / <Link href={archivePath(locale)}>Blog</Link> / <span aria-current="page">{post.title}</span></nav>
     <article className="mx-auto max-w-3xl"><header><h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{post.title}</h1>
       <p className="mt-5 text-slate-600"><time dateTime={post.publishedAt!}>{date}</time>{post.author && <> · {post.author}</>}</p></header>
-      {post.featuredImage?.asset?._ref && <Image id={post.featuredImage.asset._ref} alt={post.featuredImage.alt || ''} width={1200} className="my-8 w-full rounded-xl" />}
+      {post.featuredImage?.asset?._ref && <Image id={post.featuredImage.asset._ref} alt={post.featuredImage.alt || ''} width={768} sizes={articleImageSizes} crop={post.featuredImage.crop} hotspot={post.featuredImage.hotspot} loading="eager" className="my-8 w-full rounded-xl" />}
       <ArticleBody body={post.body} locale={locale} />
       {(post.categories?.length || post.tags?.length) ? <footer className="mt-10 border-t pt-5 text-sm text-slate-600">{[...(post.categories || []), ...(post.tags || [])].filter(Boolean).join(' · ')}</footer> : null}
     </article>

@@ -41,8 +41,11 @@ export default function CardGrid({block, locale = 'en'}: CardGridProps) {
   const textAlignment = alignCenter ? 'items-center text-center' : 'items-start text-left'
   const gridColumnsClass = gridColumnClasses[columnCount]
 
+  // The grid has a 24px gap and the shared container caps its content at 1200px.
+  const imageSizes = `(min-width: 1280px) ${(1200 - (columnCount - 1) * 24) / columnCount}px, (min-width: 1024px) calc((100vw - ${80 + (columnCount - 1) * 24}px) / ${columnCount}), (min-width: 640px) calc(46vw - 12px), calc(100vw - max(40px, 8vw))`
+
   const cardElements = normalizedCards.map((card, index) => (
-    <Card key={card._key ?? `${card.title ?? 'card'}-${index}`} card={card} locale={locale} />
+    <Card key={card._key ?? `${card.title ?? 'card'}-${index}`} card={card} locale={locale} imageSizes={imageSizes} />
   ))
 
   return (

@@ -14,6 +14,7 @@ export type HeroSliderSlide = {
     asset?: {
       _id: string
       metadata?: {
+        lqip?: string | null
         dimensions?: {
           width?: number
           height?: number

@@ -90,7 +90,8 @@ export default function WhyChooseUs({block, locale = 'en'}: {block: WhyChooseUsB
                   <Image
                     id={imageAssetId}
                     alt={image?.alt ? stegaClean(image.alt) : ''}
-                    width={760}
+                    width={640}
+                    sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(50vw - 40px), min(calc(43vw - 60px), 477px)"
                     crop={image?.crop}
                     hotspot={image?.hotspot}
                     mode="cover"

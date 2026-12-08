@@ -1,22 +1,22 @@
-import Image from 'next/image'
+import Image from '@/app/components/SanityImage'
 import Link from 'next/link'
 
 import {localePath, type Locale} from '@/lib/i18n'
-import {urlForImage} from '@/sanity/lib/utils'
 import type {FooterBrandBlock} from './types'
 
 export default function FooterBrand({block, locale}: {block: FooterBrandBlock; locale: Locale}) {
-  const imageUrl = block.logo
-    ? urlForImage(block.logo)?.width(951).fit('max').auto('format').url()
-    : null
-  if (!imageUrl && !block.supportingText) return null
+  const imageId = block.logo?.asset?._ref
+  if (!imageId && !block.supportingText) return null
 
-  const image = imageUrl ? (
+  const image = imageId ? (
     <Image
-      src={imageUrl}
+      id={imageId}
+      crop={block.logo?.crop}
+      sizes="(max-width: 599px) min(calc(100vw - 40px), 380px), 380px"
       alt={block.logo?.alt || ''}
-      width={475.2}
-      height={158.4}
+      width={380}
+      htmlWidth={475}
+      htmlHeight={158}
       className="h-auto max-h-[126.72px] w-auto max-w-full object-contain object-left"
     />
   ) : null
