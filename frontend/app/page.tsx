@@ -2,18 +2,14 @@ import type {Metadata} from 'next'
 
 import DynamicPage from '@/app/components/DynamicPage'
 import HomepageSetupRequired from '@/app/components/HomepageSetupRequired'
+import {getHomepage} from '@/lib/homepage'
 import {localizeContent} from '@/lib/localized-content'
 import {pageMetadata} from '@/lib/page-metadata'
 import {settingsQuery} from '@/sanity/lib/queries'
 import {sanityFetch} from '@/sanity/lib/live'
-import {homePageQuery} from '@/sanity/lib/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const {data: page} = await sanityFetch({
-    query: homePageQuery,
-    params: {id: 'siteSettings'},
-    stega: false,
-  })
+  const {data: page} = await getHomepage('en')
   if (!page || (page.language && page.language !== 'en')) {
     return {
       title: 'Homepage setup required',
@@ -25,14 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const [{data: settings}, {data: homePage}] = await Promise.all([
-    sanityFetch({query: settingsQuery, params: {id: 'siteSettings'}}),
-    sanityFetch({query: homePageQuery, params: {id: 'siteSettings'}}),
-  ])
+  const {data: homePage} = await getHomepage('en', true)
   if (homePage && (!homePage.language || homePage.language === 'en')) {
     return <DynamicPage page={await localizeContent(homePage, 'en')} isHomepage />
   }
 
+  const {data: settings} = await sanityFetch({query: settingsQuery, params: {id: 'siteSettings'}})
   return (
     <HomepageSetupRequired
       locale="en"
