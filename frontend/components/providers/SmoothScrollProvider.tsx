@@ -35,15 +35,16 @@ export default function SmoothScrollProvider({children}: SmoothScrollProviderPro
         // Native scrolling remains available if the optional chunk fails to load.
       })
     }
-    const cancel = typeof window.requestIdleCallback === 'function'
-      ? (() => {
-          const id = window.requestIdleCallback(start, {timeout: 1200})
-          return () => window.cancelIdleCallback(id)
-        })()
-      : (() => {
-          const id = window.setTimeout(start, 200)
-          return () => window.clearTimeout(id)
-        })()
+    const cancel =
+      typeof window.requestIdleCallback === 'function'
+        ? (() => {
+            const id = window.requestIdleCallback(start, {timeout: 1200})
+            return () => window.cancelIdleCallback(id)
+          })()
+        : (() => {
+            const id = window.setTimeout(start, 200)
+            return () => window.clearTimeout(id)
+          })()
 
     window.addEventListener('wheel', start, {once: true, passive: true})
 

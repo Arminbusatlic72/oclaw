@@ -26,7 +26,10 @@ export default async function Page() {
     return <DynamicPage page={await localizeContent(page, 'es')} isHomepage />
   }
 
-  const {data: settings} = await sanityFetch({query: settingsQuery, params: {id: 'siteSettings-es'}})
+  const {data: settings} = await sanityFetch({
+    query: settingsQuery,
+    params: {id: 'siteSettings-es'},
+  })
   return (
     <HomepageSetupRequired
       locale="es"

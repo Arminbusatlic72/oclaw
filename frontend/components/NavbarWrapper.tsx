@@ -38,7 +38,8 @@ async function availableLanguages(path: string, slug: string, locale: Locale) {
   const staticRoute = ['resources', 'privacyPolicy'].find(
     (route) => siteRoutePath(route, locale) === path,
   )
-  const isContactRoute = (locale === 'en' && slug === 'contact') || (locale === 'es' && slug === 'contacto')
+  const isContactRoute =
+    (locale === 'en' && slug === 'contact') || (locale === 'es' && slug === 'contacto')
   const collection = (
     [
       {type: 'practiceArea', en: '/practice-areas/', es: '/es/areas-de-practica/'},
