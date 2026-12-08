@@ -1,7 +1,7 @@
 'use client'
 
-import {useEffect, useMemo, useRef, useState} from 'react'
-import {ChevronLeft, ChevronRight, ExternalLink, Star} from 'lucide-react'
+import {useEffect, useMemo, useState} from 'react'
+import {ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Star} from 'lucide-react'
 import {stegaClean} from '@sanity/client/stega'
 import {useReducedMotion} from 'framer-motion'
 
@@ -68,15 +68,14 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
   const fallbackReviews = useMemo(() => manualReviews(block), [block])
   const [googleData, setGoogleData] = useState<GoogleReviewsPayload | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
+  const [isPaused, setIsPaused] = useState(false)
   const source = stegaClean(block.source) === 'google' ? 'google' : 'manual'
   const autoplay = stegaClean(block.autoplay) !== false
   const intervalSeconds = Number(stegaClean(block.autoplayInterval)) || 7
-  const requestStarted = useRef(false)
 
   useEffect(() => {
-    if (source !== 'google' || requestStarted.current) return
-    requestStarted.current = true
+    if (source !== 'google') return
 
     const controller = new AbortController()
     fetch('/api/google-reviews', {signal: controller.signal, cache: 'no-store'})
@@ -85,7 +84,7 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
         return response.json() as Promise<GoogleReviewsPayload>
       })
       .then((payload) => {
-        if (payload.reviews?.length) setGoogleData(payload)
+        if (!controller.signal.aborted && payload.reviews?.length) setGoogleData(payload)
       })
       .catch(() => {
         // The CMS testimonials intentionally remain visible as the fallback.
@@ -100,15 +99,17 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
       : fallbackReviews
   const normalizedIndex = reviews.length ? activeIndex % reviews.length : 0
   const activeReview = reviews[normalizedIndex]
+  const canAutoplay = autoplay && !prefersReducedMotion && reviews.length > 1
+  const isRotating = canAutoplay && !hasKeyboardFocus && !isPaused
 
   useEffect(() => {
-    if (!autoplay || paused || prefersReducedMotion || reviews.length < 2) return
-    const timer = window.setInterval(
+    if (!isRotating) return
+    const timer = window.setTimeout(
       () => setActiveIndex((current) => (current + 1) % reviews.length),
       intervalSeconds * 1000,
     )
-    return () => window.clearInterval(timer)
-  }, [autoplay, intervalSeconds, paused, prefersReducedMotion, reviews.length])
+    return () => window.clearTimeout(timer)
+  }, [intervalSeconds, isRotating, normalizedIndex, reviews.length])
 
   if (!activeReview) return null
 
@@ -119,10 +120,10 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
     <section
       className="testimonials-section"
       aria-label={block.accessibleLabel || 'Client testimonials'}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
+      onFocusCapture={(event) => setHasKeyboardFocus(event.target.matches(':focus-visible'))}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHasKeyboardFocus(false)
+      }}
     >
       <div className="testimonials-frame">
         {block.backgroundImage?.asset?._id ? (
@@ -139,7 +140,7 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
         <div className="testimonials-shade" aria-hidden="true" />
 
         <div className="testimonials-content">
-          <div className="sr-only" aria-live="polite" aria-atomic="true">
+          <div className="sr-only" aria-live={isRotating ? 'off' : 'polite'} aria-atomic="true">
             Testimonial {normalizedIndex + 1} of {reviews.length}: {activeReview.text}
           </div>
 
@@ -154,22 +155,6 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                   className={`testimonial-slide${isActive ? ' is-active' : ''}`}
                   aria-hidden={isActive ? undefined : true}
                 >
-                  <div
-                    className="testimonials-stars"
-                    aria-label={`${review.rating} out of 5 stars`}
-                  >
-                    {Array.from({length: 5}, (_, starIndex) => (
-                      <Star
-                        key={starIndex}
-                        size={18}
-                        aria-hidden="true"
-                        fill={starIndex < review.rating ? 'currentColor' : 'transparent'}
-                      />
-                    ))}
-                  </div>
-
-                  <blockquote tabIndex={isActive ? 0 : -1}>“{review.text}”</blockquote>
-
                   <div className="testimonial-author">
                     {review.authorPhotoUrl ? (
                       // Google supplies this avatar together with the required author attribution.
@@ -210,6 +195,8 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                     </div>
                   </div>
 
+                  <blockquote tabIndex={isActive ? 0 : -1}>“{review.text}”</blockquote>
+
                   {isGoogle && review.googleMapsUrl ? (
                     <a
                       className="testimonial-source-link"
@@ -231,6 +218,19 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                       </small>
                     </div>
                   ) : null}
+                  <div
+                    className="testimonials-stars"
+                    aria-label={`${review.rating} out of 5 stars`}
+                  >
+                    {Array.from({length: 5}, (_, starIndex) => (
+                      <Star
+                        key={starIndex}
+                        size={15}
+                        aria-hidden="true"
+                        fill={starIndex < review.rating ? 'currentColor' : 'transparent'}
+                      />
+                    ))}
+                  </div>
                 </article>
               )
             })}
@@ -238,6 +238,18 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
 
           {reviews.length > 1 ? (
             <div className="testimonials-controls">
+              {canAutoplay && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isPaused) setHasKeyboardFocus(false)
+                    setIsPaused(!isPaused)
+                  }}
+                  aria-label={isPaused ? 'Resume testimonial autoplay' : 'Pause testimonial autoplay'}
+                >
+                  {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                </button>
+              )}
               <button type="button" onClick={showPrevious} aria-label="Previous testimonial">
                 <ChevronLeft aria-hidden="true" />
               </button>
@@ -258,7 +270,6 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
               </button>
             </div>
           ) : null}
-
         </div>
       </div>
     </section>
