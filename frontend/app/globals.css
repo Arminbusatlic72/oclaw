@@ -1465,7 +1465,16 @@ body:has([role="dialog"][data-state="open"], [aria-modal="true"], dialog[open], 
 .attorney-profile-social a {text-decoration: underline; text-underline-offset: .25rem;}
 .attorney-profile a:focus-visible {outline: 2px solid var(--color-brand); outline-offset: 5px;}
 .attorneys-showcase-person {min-width: 0;}
-.attorneys-showcase-summary {margin-top: 1.2rem; color: #d7dee4; line-height: 1.8; white-space: pre-line;}
+.attorneys-showcase-summary {
+  margin-top: 1.2rem;
+  color: #d7dee4;
+  line-height: 1.8;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
 .attorneys-showcase-light .attorneys-showcase-summary {color: var(--color-muted);}
 @media (max-width: 1000px) {
   .attorney-header-grid {grid-template-columns: minmax(0, 260px) minmax(0, 1fr);}
