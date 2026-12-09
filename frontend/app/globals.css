@@ -10,8 +10,18 @@
 .testimonial-slide {grid-area: 1/1; display: flex; min-width: 0; flex-direction: column; align-items: flex-start; opacity: 0; pointer-events: none; transition: opacity 220ms ease,visibility 0s linear 220ms; visibility: hidden;}
 .testimonial-slide.is-active {opacity: 1; pointer-events: auto; transition-delay: 120ms,0s; visibility: visible;}
 .testimonials-stars {display: flex; gap: .25rem; margin-top: 1.25rem; color: var(--color-brand,#cdb091);}
-.testimonials-content blockquote {max-width: 42ch; padding-inline-start: clamp(.75rem,1.3vw,1rem); border-inline-start: 2px solid var(--color-brand,#cdb091); color: #fff; font-family: var(--font-mulish),Arial,sans-serif; font-size: clamp(1.125rem,1.6vw,1.5rem); font-weight: 500; line-height: 1.65; overflow-wrap: anywhere;}
-.testimonials-content blockquote:focus-visible {border-radius: .25rem; outline: 1px solid rgb(205 176 145 / 72%); outline-offset: .25rem;}
+.testimonials-content blockquote {width: 100%; max-width: 46ch; padding: clamp(.85rem,1.6vw,1.35rem); border: 1px solid rgb(255 255 255 / 15%); border-inline-start: 2px solid var(--color-brand,#cdb091); border-radius: .625rem; background: rgb(255 255 255 / 6%); color: #fff; font-family: var(--font-mulish),Arial,sans-serif; font-size: clamp(1.125rem,1.6vw,1.5rem); font-weight: 500; line-height: 1.55; overflow-wrap: anywhere;}
+.testimonials-content blockquote:focus-visible,.testimonial-preview-button:focus-visible {outline: 2px solid var(--color-brand,#cdb091); outline-offset: .25rem;}
+.testimonial-preview {display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;}
+.testimonial-preview-button {display: inline-flex; min-height: 2.5rem; align-items: center; gap: .4rem; margin-top: .75rem; padding: .35rem .8rem; border: 1px solid rgb(205 176 145 / 40%); border-radius: 999px; background: rgb(7 13 19 / 38%); color: #f0d3b4; font-size: .8125rem; font-weight: 700; cursor: pointer;}
+.testimonial-preview-button:hover {border-color: var(--color-brand,#cdb091); background: rgb(205 176 145 / 13%);}
+.testimonial-dialog {position: fixed; inset: 0; width: min(38rem,calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; overflow: auto; padding: clamp(1.25rem,4vw,2rem); border: 1px solid var(--color-brand,#cdb091); border-radius: .5rem; background: var(--color-ink-deep,#1e2e3e); color: #fff;}
+.testimonial-dialog::backdrop {background: rgb(7 13 19 / 78%);}
+.testimonial-dialog-header {display: flex; align-items: start; justify-content: space-between; gap: 1rem;}
+.testimonial-dialog-header h2 {color: inherit; font-size: clamp(1.25rem,3vw,1.75rem); overflow-wrap: anywhere;}
+.testimonial-dialog-header button {padding: .35rem .65rem; border: 1px solid currentColor; border-radius: .25rem;}
+.testimonial-dialog-rating {margin-block: .5rem 1rem; color: var(--color-brand,#cdb091);}
+.testimonial-dialog blockquote {line-height: 1.65; overflow-wrap: anywhere;}
 .testimonial-author {display: flex; align-items: center; gap: 1rem; margin-bottom: clamp(1.25rem,2vw,1.75rem);}
 .testimonial-author > img,.testimonial-initials {display: grid; flex: none; width: 2.25rem; height: 2.25rem; place-items: center; border: 1px solid var(--color-brand,#cdb091); border-radius: 50%; background: #fff; color: var(--color-ink-deep,#1e2e3e); font-family: var(--font-dm-serif-text),Georgia,serif; font-size: .875rem; object-fit: cover;}
 .testimonial-author strong,.testimonial-author a {display: inline-block; color: #fff; font-family: var(--font-dm-serif-text),Georgia,serif; font-size: 1.125rem; line-height: 1.25; overflow-wrap: anywhere;}

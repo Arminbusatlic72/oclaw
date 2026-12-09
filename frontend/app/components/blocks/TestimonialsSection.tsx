@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useId, useMemo, useRef, useState} from 'react'
 import {ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Star} from 'lucide-react'
 import {stegaClean} from '@sanity/client/stega'
 import {useReducedMotion} from 'framer-motion'
@@ -69,6 +69,52 @@ function mapGoogleReview(review: PublicReview): DisplayReview {
   }
 }
 
+function ReviewPreview({
+  review,
+  isActive,
+  locale,
+  onOpen,
+}: {
+  review: DisplayReview
+  isActive: boolean
+  locale: Locale
+  onOpen: () => void
+}) {
+  const quote = useRef<HTMLSpanElement>(null)
+  const [isClipped, setIsClipped] = useState(false)
+
+  useEffect(() => {
+    const element = quote.current
+    if (!element) return
+
+    const measure = () => setIsClipped(element.scrollHeight > element.clientHeight + 1)
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [review.text])
+
+  return (
+    <>
+      <blockquote tabIndex={isActive ? 0 : -1}>
+        <span ref={quote} className="testimonial-preview">“{review.text}”</span>
+      </blockquote>
+      {isClipped && (
+        <button
+          type="button"
+          className="testimonial-preview-button"
+          aria-haspopup="dialog"
+          tabIndex={isActive ? undefined : -1}
+          onClick={onOpen}
+        >
+          {locale === 'es' ? 'Leer la reseña completa' : 'Read full review'}
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  )
+}
+
 export default function TestimonialsSection({
   block,
   locale = 'en',
@@ -82,6 +128,9 @@ export default function TestimonialsSection({
   const [activeIndex, setActiveIndex] = useState(0)
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
+  const [openReview, setOpenReview] = useState<DisplayReview | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const dialogTitle = useId()
   const source = stegaClean(block.source) === 'google' ? 'google' : 'manual'
   const autoplay = stegaClean(block.autoplay) !== false
   const intervalSeconds = Number(stegaClean(block.autoplayInterval)) || 7
@@ -112,7 +161,11 @@ export default function TestimonialsSection({
   const normalizedIndex = reviews.length ? activeIndex % reviews.length : 0
   const activeReview = reviews[normalizedIndex]
   const canAutoplay = autoplay && !prefersReducedMotion && reviews.length > 1
-  const isRotating = canAutoplay && !hasKeyboardFocus && !isPaused
+  const isRotating = canAutoplay && !hasKeyboardFocus && !isPaused && !openReview
+
+  useEffect(() => {
+    if (openReview && !dialog.current?.open) dialog.current?.showModal()
+  }, [openReview])
 
   useEffect(() => {
     if (!isRotating) return
@@ -224,7 +277,12 @@ export default function TestimonialsSection({
                     </div>
                   </div>
 
-                  <blockquote tabIndex={isActive ? 0 : -1}>“{review.text}”</blockquote>
+                  <ReviewPreview
+                    review={review}
+                    isActive={isActive}
+                    locale={locale}
+                    onOpen={() => setOpenReview(review)}
+                  />
 
                   {isGoogle && review.googleMapsUrl ? (
                     <a
@@ -308,6 +366,40 @@ export default function TestimonialsSection({
           ) : null}
         </div>
       </div>
+      <dialog
+        ref={dialog}
+        className="testimonial-dialog"
+        aria-labelledby={dialogTitle}
+        onClose={() => setOpenReview(null)}
+      >
+        {openReview && (
+          <>
+            <div className="testimonial-dialog-header">
+              <h2 id={dialogTitle}>{openReview.authorName}</h2>
+              <form method="dialog">
+                <button type="submit">{locale === 'es' ? 'Cerrar' : 'Close'}</button>
+              </form>
+            </div>
+            <p className="testimonial-dialog-rating">
+              {locale === 'es'
+                ? `${openReview.rating} de 5 estrellas`
+                : `${openReview.rating} out of 5 stars`}
+            </p>
+            <blockquote>“{openReview.text}”</blockquote>
+            {openReview.source === 'google' && openReview.googleMapsUrl && (
+              <a
+                className="testimonial-source-link"
+                href={openReview.googleMapsUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {locale === 'es' ? 'Ver reseña en Google Maps' : 'View review on Google Maps'}
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            )}
+          </>
+        )}
+      </dialog>
     </section>
   )
 }
