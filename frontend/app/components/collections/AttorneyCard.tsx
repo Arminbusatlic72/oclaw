@@ -18,7 +18,7 @@ export type AttorneyCardData = {
   socialLinks?: Array<{_key?: string; label?: string | null; url?: string | null}> | null
 }
 
-export default function AttorneyCard({person, locale}: {person: AttorneyCardData; locale: Locale}) {
+export default function AttorneyCard({person, locale, heading: Heading = 'h3'}: {person: AttorneyCardData; locale: Locale; heading?: 'h2' | 'h3'}) {
   if (!person.slug || !person.fullName) return null
   const href = collectionPath('attorney', locale, person.slug)
   return <article className="attorney-card">
@@ -29,7 +29,7 @@ export default function AttorneyCard({person, locale}: {person: AttorneyCardData
     </Link>
     <div className="attorney-card-content">
       {person.professionalTitle && <p className="attorney-card-role">{person.professionalTitle}</p>}
-      <h3><Link href={href}>{person.fullName}</Link></h3>
+      <Heading className="attorney-card-heading"><Link href={href}>{person.fullName}</Link></Heading>
       {person.shortBiography && <p className="attorney-card-intro">{person.shortBiography}</p>}
       {person.socialLinks?.length ? <div className="attorney-card-social">{person.socialLinks.filter((item) => item.url && item.label).map((item) => <a key={item._key || item.url || ''} href={item.url!} target="_blank" rel="noopener noreferrer">{item.label}</a>)}</div> : null}
     </div>

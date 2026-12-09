@@ -113,7 +113,7 @@ export default function ResourcesPage({locale}: {locale: Locale}) {
       </nav>
 
       <div className="practice-detail">
-        <main className="practice-article resources-article">
+        <article className="practice-article resources-article">
           <p className="practice-eyebrow">{content.eyebrow}</p>
           <h1>{content.title}</h1>
           <p className="practice-lead">{content.introduction}</p>
@@ -165,7 +165,7 @@ export default function ResourcesPage({locale}: {locale: Locale}) {
             <strong>{content.disclaimerLabel}</strong>
             <p>{content.disclaimer}</p>
           </aside>
-        </main>
+        </article>
 
         <aside className="practice-sidebar resources-sidebar">
           <section className="practice-sidebar-panel">

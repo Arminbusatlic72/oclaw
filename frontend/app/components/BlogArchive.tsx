@@ -69,7 +69,7 @@ export default async function BlogArchive({locale, rawPage, search: rawSearch, c
 
   return <>
     <ArchiveHero locale={locale} title={title} path={basePath} />
-    <main className="blog-archive">
+    <div className="blog-archive">
       <div className="container blog-archive-layout">
         <section className="blog-post-list" aria-label={isSpanish ? 'Artículos' : 'Articles'}>
           {(archive?.description || archive?.introduction || (archive?.ctaLabel && archive.ctaHref)) && <header className="blog-archive-intro">
@@ -101,6 +101,6 @@ export default async function BlogArchive({locale, rawPage, search: rawSearch, c
           <section className="blog-consultation-card"><Scale aria-hidden="true" /><h2>{isSpanish ? 'Obtén asesoría sobre tu caso' : 'Get Advice About Your Case'}</h2><p>{isSpanish ? 'Nuestro equipo está listo para escuchar.' : 'Our legal team is ready to listen.'}</p><Link href={isSpanish ? '/es/contacto' : '/contact'}>{isSpanish ? 'Contáctanos' : 'Contact Us'}</Link></section>
         </aside>
       </div>
-    </main>
+    </div>
   </>
 }

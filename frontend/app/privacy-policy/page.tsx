@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
       </nav>
 
       <div className="practice-detail">
-        <main className="practice-article privacy-article">
+        <article className="practice-article privacy-article">
           <p className="practice-eyebrow">Your information and your rights</p>
           <h1>Privacy Policy</h1>
           <p className="privacy-updated">Last updated: February 1, 2025</p>
@@ -469,7 +469,7 @@ export default function PrivacyPolicyPage() {
               </li>
             </ul>
           </section>
-        </main>
+        </article>
 
         <aside className="practice-sidebar privacy-sidebar">
           <section className="practice-sidebar-panel">

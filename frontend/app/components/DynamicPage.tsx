@@ -23,7 +23,7 @@ export default function DynamicPage({page, isHomepage = false}: {page: NonNullab
   const homeLabel = locale === 'es' ? 'Inicio' : 'Home'
 
   return (
-    <main>
+    <div>
       {!hasPageHero && <header className="about-hero">
         <div className="container about-hero-inner">
           {page.subheading && <p className="site-eyebrow">{page.subheading}</p>}
@@ -38,6 +38,6 @@ export default function DynamicPage({page, isHomepage = false}: {page: NonNullab
       {locale === 'en' && page.slug.current === 'contact' && !page.pageBuilder?.some((block) => block._type === 'contactDetailsCards') && <ContactDetailsCards block={englishContactDetailsBlock} />}
       {isContact && !hasBookingBlock && <ContactAppointment locale={locale} requestFormId={contactForm ? `contact-form-${contactForm._key}` : undefined} />}
       <PageBuilderPage page={page} />
-    </main>
+    </div>
   )
 }
