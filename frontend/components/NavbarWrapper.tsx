@@ -5,7 +5,8 @@ import {settingsQuery} from '@/sanity/lib/queries'
 import {settingsId, siteRoutePath, type Locale} from '@/lib/i18n'
 import {translationPaths} from '@/lib/localized-content'
 import {headers} from 'next/headers'
-import {getPageQuery, homePageQuery} from '@/sanity/lib/queries'
+import {getPageQuery} from '@/sanity/lib/queries'
+import {getHomepage} from '@/lib/homepage'
 import {archivePath, getPublishedPost, postTranslationPaths, resolveContentRoute} from '@/lib/blog'
 import {collectionPath, collectionTranslationPaths, type Collection} from '@/lib/collections'
 import {attorneyQuery, officeQuery, practiceAreaQuery} from '@/sanity/lib/queries'
@@ -14,15 +15,31 @@ import {attorneyQuery, officeQuery, practiceAreaQuery} from '@/sanity/lib/querie
 export default async function NavbarWrapper({locale}: {locale: Locale}) {
   const path = (await headers()).get('x-oclaw-path') || '/'
   const slug = path.replace(/^\/(es\/)?|\/$/g, '')
-  const [navigation, settingsResult] = await Promise.all([
-    getNavigation(locale),
-    sanityFetch({query: settingsQuery, params: {id: settingsId(locale)}}),
+  const [[navigation, settingsResult], available] = await Promise.all([
+    Promise.all([
+      getNavigation(locale),
+      sanityFetch({query: settingsQuery, params: {id: settingsId(locale)}}),
+    ]),
+    availableLanguages(path, slug, locale),
   ])
+
+  return (
+    <Navbar
+      data={navigation}
+      siteTitle={settingsResult.data?.title}
+      locale={locale}
+      availableLanguages={available}
+    />
+  )
+}
+
+async function availableLanguages(path: string, slug: string, locale: Locale) {
   let available: Partial<Record<Locale, string>>
   const staticRoute = ['resources', 'privacyPolicy'].find(
     (route) => siteRoutePath(route, locale) === path,
   )
-  const isContactRoute = (locale === 'en' && slug === 'contact') || (locale === 'es' && slug === 'contacto')
+  const isContactRoute =
+    (locale === 'en' && slug === 'contact') || (locale === 'es' && slug === 'contacto')
   const collection = (
     [
       {type: 'practiceArea', en: '/practice-areas/', es: '/es/areas-de-practica/'},
@@ -69,19 +86,11 @@ export default async function NavbarWrapper({locale}: {locale: Locale}) {
     } else {
       const {data: page} = slug
         ? await sanityFetch({query: getPageQuery, params: {slug, language: locale}, stega: false})
-        : await sanityFetch({query: homePageQuery, params: {id: settingsId(locale)}, stega: false})
+        : await getHomepage(locale)
       available = page?._id
         ? await translationPaths(page._id, locale, slug || null, !slug)
         : {[locale]: locale === 'es' ? '/es/' : '/'}
     }
   }
-
-  return (
-    <Navbar
-      data={navigation}
-      siteTitle={settingsResult.data?.title}
-      locale={locale}
-      availableLanguages={available}
-    />
-  )
+  return available
 }

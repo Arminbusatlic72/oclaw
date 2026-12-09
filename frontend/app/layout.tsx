@@ -5,10 +5,10 @@ import type {Metadata} from 'next'
 import {DM_Serif_Text, Mulish} from 'next/font/google'
 import {draftMode, headers} from 'next/headers'
 import {toPlainText} from 'next-sanity'
-import {VisualEditing} from 'next-sanity/visual-editing'
 import {Toaster} from 'sonner'
+import {preconnect} from 'react-dom'
 
-import DraftModeToast from '@/app/components/DraftModeToast'
+import DraftVisualEditing from '@/app/components/DraftVisualEditing'
 import BackToTopButton from '@/app/components/BackToTopButton'
 import FloatingContactButton from '@/app/components/FloatingContactButton'
 import Footer from '@/app/components/Footer'
@@ -69,8 +69,8 @@ const dmSerifText = DM_Serif_Text({
 })
 
 export default async function RootLayout({children}: {children: React.ReactNode}) {
-  const {isEnabled: isDraftMode} = await draftMode()
-  const locale = await requestLocale()
+  preconnect('https://cdn.sanity.io')
+  const [{isEnabled: isDraftMode}, locale] = await Promise.all([draftMode(), requestLocale()])
 
   return (
     <html lang={locale} className={`${mulish.variable} ${dmSerifText.variable}`}>
@@ -81,9 +81,8 @@ export default async function RootLayout({children}: {children: React.ReactNode}
             <Toaster />
             {isDraftMode && (
               <>
-                <DraftModeToast />
                 {/*  Enable Visual Editing, only to be rendered when Draft Mode is enabled */}
-                <VisualEditing />
+                <DraftVisualEditing />
               </>
             )}
             {/* The <SanityLive> component is responsible for making all sanityFetch calls in your application live, so should always be rendered. */}

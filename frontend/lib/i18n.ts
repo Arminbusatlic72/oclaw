@@ -131,11 +131,13 @@ export async function mapContentLinks<T>(
 
   const value = input as Record<string, unknown>
   const output: Record<string, unknown> = {...value}
-  for (const [key, child] of Object.entries(value)) {
-    if (child && typeof child === 'object') {
-      output[key] = await mapContentLinks(child, locale, resolvePage)
-    }
-  }
+  await Promise.all(
+    Object.entries(value).map(async ([key, child]) => {
+      if (child && typeof child === 'object') {
+        output[key] = await mapContentLinks(child, locale, resolvePage)
+      }
+    }),
+  )
   if (value._type === 'link' || value.linkType === 'page') {
     if (value.linkType === 'page') {
       const target = value.page

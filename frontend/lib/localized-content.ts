@@ -1,3 +1,5 @@
+import {cache} from 'react'
+
 import {sanityFetch} from '@/sanity/lib/live'
 import {homePageIdsQuery, translationQuery} from '@/sanity/lib/queries'
 import {
@@ -9,6 +11,17 @@ import {
   type PageTarget,
 } from '@/lib/i18n'
 
+const getHomeIds = cache(async () => {
+  const {data} = await sanityFetch({query: homePageIdsQuery, stega: false})
+  return Object.fromEntries(
+    data.map((home) => [home._id === 'siteSettings-es' ? 'es' : 'en', home.pageId]),
+  )
+})
+
+const getTranslations = cache((id: string) =>
+  sanityFetch({query: translationQuery, params: {id}, stega: false}),
+)
+
 export async function translationPaths(
   id: string,
   currentLocale: Locale,
@@ -16,13 +29,7 @@ export async function translationPaths(
   isHome = false,
 ) {
   const sourceId = id.replace(/^drafts\./, '')
-  const [{data}, {data: homes}] = await Promise.all([
-    sanityFetch({query: translationQuery, params: {id: sourceId}, stega: false}),
-    sanityFetch({query: homePageIdsQuery, stega: false}),
-  ])
-  const homeIds = Object.fromEntries(
-    homes.map((home) => [home._id === 'siteSettings-es' ? 'es' : 'en', home.pageId]),
-  )
+  const [{data}, homeIds] = await Promise.all([getTranslations(sourceId), getHomeIds()])
   return linkedTranslationPaths(currentLocale, currentSlug, data?.translations, homeIds, isHome)
 }
 
@@ -32,30 +39,9 @@ async function resolvePageTarget(target: PageTarget, locale: Locale) {
   const resolvedArchivePath = archivePath(target, locale)
   if (resolvedArchivePath) return resolvedArchivePath
 
-  const {data: homes} = await sanityFetch({query: homePageIdsQuery, stega: false})
-  const home = homes.find(
-    (item) => item._id === (locale === 'es' ? 'siteSettings-es' : 'siteSettings'),
-  )
-  if (home?.pageId === target._id.replace(/^drafts\./, '')) return localePath(locale)
-  if (target.language === locale || (locale === 'en' && !target.language)) {
-    return target.slug ? localePath(locale, target.slug) : null
-  }
-  const paths = await translationPaths(
-    target._id,
-    target.language === 'es' ? 'es' : 'en',
-    target.slug,
-  )
-  const localizedId = await sanityFetch({
-    query: translationQuery,
-    params: {id: target._id.replace(/^drafts\./, '')},
-    stega: false,
-  })
-  const translated = localizedId.data?.translations?.find(
-    (entry) => entry.language === locale,
-  )?.page
-  if (translated?._id && home?.pageId === translated._id.replace(/^drafts\./, ''))
-    return localePath(locale)
-  return paths[locale] ?? null
+  const homeIds = await getHomeIds()
+  if (homeIds[locale] === target._id.replace(/^drafts\./, '')) return localePath(locale)
+  return target.slug ? localePath(locale, target.slug) : null
 }
 
 /**

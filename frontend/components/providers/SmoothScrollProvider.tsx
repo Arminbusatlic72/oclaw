@@ -1,13 +1,7 @@
 'use client'
 
 import {useEffect} from 'react'
-import Lenis from 'lenis'
-import {gsap} from 'gsap'
-import {ScrollTrigger} from 'gsap/ScrollTrigger'
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger)
-}
+import type Lenis from 'lenis'
 
 type SmoothScrollProviderProps = {
   children: React.ReactNode
@@ -15,34 +9,50 @@ type SmoothScrollProviderProps = {
 
 export default function SmoothScrollProvider({children}: SmoothScrollProviderProps) {
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reducedMotion.matches) return
+
+    let lenis: Lenis | undefined
+    let disposed = false
+    let started = false
+
+    const initialize = async () => {
+      if (started) return
+      started = true
+      const {default: Lenis} = await import('lenis')
+      if (disposed || reducedMotion.matches) return
+
+      lenis = new Lenis({
+        autoRaf: true,
+        smoothWheel: true,
+        syncTouch: false,
+        lerp: 0.085,
+      })
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) {
-      return
+    const start = () => {
+      void initialize().catch(() => {
+        // Native scrolling remains available if the optional chunk fails to load.
+      })
     }
+    const cancel =
+      typeof window.requestIdleCallback === 'function'
+        ? (() => {
+            const id = window.requestIdleCallback(start, {timeout: 1200})
+            return () => window.cancelIdleCallback(id)
+          })()
+        : (() => {
+            const id = window.setTimeout(start, 200)
+            return () => window.clearTimeout(id)
+          })()
 
-    const lenis = new Lenis({
-      autoRaf: false,
-      smoothWheel: true,
-      syncTouch: false,
-      lerp: 0.085,
-    })
-
-    const syncScrollTrigger = () => ScrollTrigger.update()
-    const tick = (time: number) => {
-      lenis.raf(time * 1000)
-    }
-
-    lenis.on('scroll', syncScrollTrigger)
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
+    window.addEventListener('wheel', start, {once: true, passive: true})
 
     return () => {
-      gsap.ticker.remove(tick)
-      lenis.destroy()
+      disposed = true
+      cancel()
+      window.removeEventListener('wheel', start)
+      lenis?.destroy()
     }
   }, [])
 
