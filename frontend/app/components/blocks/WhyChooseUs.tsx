@@ -119,6 +119,7 @@ export default function WhyChooseUs({block, locale = 'en'}: {block: WhyChooseUsB
                   <HighlightItem
                     key={highlight._key}
                     highlight={highlight}
+                    heading={specializationHeading ? 'h4' : 'h3'}
                     mutedClass={mutedClass}
                   />
                 ))}
@@ -202,9 +203,11 @@ export default function WhyChooseUs({block, locale = 'en'}: {block: WhyChooseUsB
 
 function HighlightItem({
   highlight,
+  heading: Heading,
   mutedClass,
 }: {
   highlight: Highlight
+  heading: 'h3' | 'h4'
   mutedClass: string
 }) {
   const iconName = stegaClean(highlight.icon || 'award') as keyof typeof highlightIcons
@@ -217,7 +220,7 @@ function HighlightItem({
       </span>
       <div className="min-w-0">
         <HighlightValue key={highlight.value} value={highlight.value} />
-        <h4 className="mt-2 font-serif text-xl font-semibold leading-tight sm:text-2xl">{highlight.label}</h4>
+        <Heading className="mt-2 font-serif text-xl font-semibold leading-tight sm:text-2xl">{highlight.label}</Heading>
         {highlight.description && (
           <p className={`mt-1 text-sm leading-6 ${mutedClass}`}>{highlight.description}</p>
         )}

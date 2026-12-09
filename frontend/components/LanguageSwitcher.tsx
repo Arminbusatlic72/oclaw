@@ -51,15 +51,15 @@ export default function LanguageSwitcher({
               ? available[language]
               : undefined
         const label = language.toUpperCase()
+        const languageName = `${label} — ${language === 'en' ? 'English' : 'Español'}`
         if (!href) {
           return (
             <span
               key={language}
               role="link"
               aria-disabled="true"
-              tabIndex={0}
               title={dictionary[locale].unavailable}
-              aria-label={`${language === 'en' ? 'English' : 'Español'} — ${dictionary[locale].unavailable}`}
+              aria-label={`${languageName} — ${dictionary[locale].unavailable}`}
               className="cursor-not-allowed border border-white/25 px-2 py-1 text-white/45 line-through"
             >
               {label}
@@ -73,11 +73,15 @@ export default function LanguageSwitcher({
             hrefLang={language}
             lang={language}
             aria-current={locale === language ? 'page' : undefined}
-            aria-label={language === 'en' ? 'English' : 'Español'}
+            aria-label={languageName}
             className={`px-2 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${locale === language ? 'active border-b border-brand text-brand' : 'text-white/75 hover:text-brand'}`}
             onClick={(event) => {
               const isModifiedClick =
-                event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
               if (isModifiedClick) return
 
               event.preventDefault()

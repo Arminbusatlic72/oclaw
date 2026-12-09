@@ -76,7 +76,10 @@ export default async function RootLayout({children}: {children: React.ReactNode}
     <html lang={locale} className={`${mulish.variable} ${dmSerifText.variable}`}>
       <body>
         <SmoothScrollProvider>
-          <section className="min-h-screen pt-[var(--site-header-height)]">
+          <div className="min-h-screen pt-[var(--site-header-height)]">
+            <a className="site-skip-link" href="#main-content">
+              {locale === 'es' ? 'Saltar al contenido principal' : 'Skip to main content'}
+            </a>
             {/* The <Toaster> component is responsible for rendering toast notifications used in /app/client-utils.ts and /app/components/DraftModeToast.tsx */}
             <Toaster />
             {isDraftMode && (
@@ -88,11 +91,13 @@ export default async function RootLayout({children}: {children: React.ReactNode}
             {/* The <SanityLive> component is responsible for making all sanityFetch calls in your application live, so should always be rendered. */}
             <SanityLive onError={handleError} />
             <NavbarWrapper locale={locale} />
-            <main className="">{children}</main>
+            <main id="main-content" tabIndex={-1}>
+              {children}
+            </main>
             <Footer locale={locale} />
             <BackToTopButton locale={locale} />
             <FloatingContactButton locale={locale} />
-          </section>
+          </div>
         </SmoothScrollProvider>
         <SpeedInsights />
       </body>

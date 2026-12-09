@@ -8,10 +8,12 @@ import {stegaClean} from '@sanity/client/stega'
 import {useReducedMotion} from 'framer-motion'
 
 import SanityImage from '@/app/components/SanityImage'
+import type {Locale} from '@/lib/i18n'
 import type {GoogleReviewsPayload, PublicReview} from '@/lib/google-reviews'
 import type {ExtractPageBuilderType} from '@/sanity/lib/types'
 
-const backgroundSizes = '(max-width: 767px) calc(100vw - 24px), calc(100vw - 2 * clamp(24px, 3vw, 48px))'
+const backgroundSizes =
+  '(max-width: 767px) calc(100vw - 24px), calc(100vw - 2 * clamp(24px, 3vw, 48px))'
 
 type TestimonialsBlock = ExtractPageBuilderType<'testimonialsSection'>
 
@@ -67,7 +69,13 @@ function mapGoogleReview(review: PublicReview): DisplayReview {
   }
 }
 
-export default function TestimonialsSection({block}: {block: TestimonialsBlock}) {
+export default function TestimonialsSection({
+  block,
+  locale = 'en',
+}: {
+  block: TestimonialsBlock
+  locale?: Locale
+}) {
   const prefersReducedMotion = useReducedMotion()
   const fallbackReviews = useMemo(() => manualReviews(block), [block])
   const [googleData, setGoogleData] = useState<GoogleReviewsPayload | null>(null)
@@ -172,7 +180,14 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                     {review.authorPhotoUrl ? (
                       // Google supplies this avatar together with the required author attribution.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={review.authorPhotoUrl} alt="" width={36} height={36} loading="lazy" referrerPolicy="no-referrer" />
+                      <img
+                        src={review.authorPhotoUrl}
+                        alt=""
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
                     ) : review.photo?.asset?._id ? (
                       <SanityImage
                         id={review.photo.asset._id}
@@ -234,7 +249,12 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                   ) : null}
                   <div
                     className="testimonials-stars"
-                    aria-label={`${review.rating} out of 5 stars`}
+                    role="img"
+                    aria-label={
+                      locale === 'es'
+                        ? `${review.rating} de 5 estrellas`
+                        : `${review.rating} out of 5 stars`
+                    }
                   >
                     {Array.from({length: 5}, (_, starIndex) => (
                       <Star
@@ -259,7 +279,9 @@ export default function TestimonialsSection({block}: {block: TestimonialsBlock})
                     if (isPaused) setHasKeyboardFocus(false)
                     setIsPaused(!isPaused)
                   }}
-                  aria-label={isPaused ? 'Resume testimonial autoplay' : 'Pause testimonial autoplay'}
+                  aria-label={
+                    isPaused ? 'Resume testimonial autoplay' : 'Pause testimonial autoplay'
+                  }
                 >
                   {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
                 </button>

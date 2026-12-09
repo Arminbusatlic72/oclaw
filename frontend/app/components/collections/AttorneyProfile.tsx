@@ -163,7 +163,7 @@ export default function AttorneyProfile({
         : {_type: 'link' as const, linkType: 'calendly' as const}
 
   return (
-    <main className="attorney-single attorney-profile">
+    <div className="attorney-single attorney-profile">
       <header className="about-hero">
         <div className="container about-hero-inner">
           <p className="site-eyebrow">OC Law Group</p>
@@ -419,7 +419,14 @@ export default function AttorneyProfile({
                     .filter((cert) => cert.asset?._ref)
                     .map((cert) => (
                       <li key={cert._key}>
-                        <SanityImage id={cert.asset!._ref!} alt={cert.alt || ''} width={300} sizes="(max-width: 599px) 40vw, min(20vw, 220px)" crop={cert.crop} hotspot={cert.hotspot} />
+                        <SanityImage
+                          id={cert.asset!._ref!}
+                          alt={cert.alt || ''}
+                          width={300}
+                          sizes="(max-width: 599px) 40vw, min(20vw, 220px)"
+                          crop={cert.crop}
+                          hotspot={cert.hotspot}
+                        />
                       </li>
                     ))}
                 </ul>
@@ -460,6 +467,6 @@ export default function AttorneyProfile({
           }).replace(/</g, '\\u003c'),
         }}
       />
-    </main>
+    </div>
   )
 }
