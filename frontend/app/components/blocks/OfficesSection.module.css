@@ -1,0 +1,26 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.triangle {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .triangle {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 60rem;
+  }
+
+  .triangle > article {
+    grid-column: span 2;
+  }
+
+  .triangle > article:first-child {
+    grid-column: 2 / span 2;
+  }
+}

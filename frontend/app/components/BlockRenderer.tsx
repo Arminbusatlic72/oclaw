@@ -31,6 +31,7 @@ type BlockProps = {
   pageId: string
   pageType: string
   locale?: Locale
+  isHomepage?: boolean
 }
 
 type BlocksType = {
@@ -60,11 +61,11 @@ const Blocks = {
 /**
  * Used by the <PageBuilder>, this component renders a the component that matches the block type.
  */
-export default function BlockRenderer({block, index, pageId, pageType, locale = 'en'}: BlockProps) {
+export default function BlockRenderer({block, index, pageId, pageType, locale = 'en', isHomepage}: BlockProps) {
   if (block._type === 'practiceAreasSection') return <div data-sanity={dataAttr({id: pageId, type: pageType, path: `pageBuilder[_key=="${block._key}"]`}).toString()}><PracticeAreasSection block={block} locale={locale} /></div>
   if (block._type === 'attorneysSection') return <div data-sanity={dataAttr({id: pageId, type: pageType, path: `pageBuilder[_key=="${block._key}"]`}).toString()}><AttorneysSection block={block} locale={locale} /></div>
   if (block._type === 'contactForm') return <div data-sanity={dataAttr({id: pageId, type: pageType, path: `pageBuilder[_key=="${block._key}"]`}).toString()}><ContactForm block={block} locale={locale} /></div>
-  if (block._type === 'officesSection') return <div data-sanity={dataAttr({id: pageId, type: pageType, path: `pageBuilder[_key=="${block._key}"]`}).toString()}><OfficesSection block={block} locale={locale} /></div>
+  if (block._type === 'officesSection') return <div data-sanity={dataAttr({id: pageId, type: pageType, path: `pageBuilder[_key=="${block._key}"]`}).toString()}><OfficesSection block={block} locale={locale} isHomepage={isHomepage} /></div>
   // Block does exist
   if (typeof Blocks[block._type] !== 'undefined') {
     return (

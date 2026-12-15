@@ -9,7 +9,7 @@ export default function DynamicPage({page, isHomepage = false}: {page: NonNullab
     return (
       <div className="homepage">
         <h1 className="sr-only">{page.heading}</h1>
-        <PageBuilderPage page={page} />
+        <PageBuilderPage page={page} isHomepage />
       </div>
     )
   }
