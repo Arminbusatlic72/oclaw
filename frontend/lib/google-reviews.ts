@@ -16,6 +16,7 @@ export type GoogleReviewsPayload = {
   placeRating?: number
   reviewCount?: number
   googleMapsUrl?: string
+  reviewsUrl?: string
   reviews: PublicReview[]
   orderingNotice: string
 }
@@ -25,6 +26,7 @@ type GooglePlaceResponse = {
   rating?: number
   userRatingCount?: number
   googleMapsUri?: string
+  googleMapsLinks?: {reviewsUri?: string}
   reviews?: Array<{
     name?: string
     rating?: number
@@ -53,7 +55,8 @@ export async function fetchGoogleReviews(): Promise<GoogleReviewsPayload> {
     {
       headers: {
         'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask': 'displayName,rating,userRatingCount,googleMapsUri,reviews',
+        'X-Goog-FieldMask':
+          'displayName,rating,userRatingCount,googleMapsUri,googleMapsLinks.reviewsUri,reviews',
       },
       cache: 'no-store',
     },
@@ -84,6 +87,7 @@ export async function fetchGoogleReviews(): Promise<GoogleReviewsPayload> {
     placeRating: place.rating,
     reviewCount: place.userRatingCount,
     googleMapsUrl: place.googleMapsUri,
+    reviewsUrl: place.googleMapsLinks?.reviewsUri,
     reviews,
     orderingNotice: 'Google Reviews are shown in relevance order.',
   }

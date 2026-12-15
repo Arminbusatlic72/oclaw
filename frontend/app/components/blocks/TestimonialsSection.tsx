@@ -154,10 +154,11 @@ export default function TestimonialsSection({
     return () => controller.abort()
   }, [source])
 
-  const reviews =
-    source === 'google' && googleData?.reviews.length
-      ? googleData.reviews.map(mapGoogleReview)
-      : fallbackReviews
+  const googleReviews = source === 'google' && googleData?.reviews.length ? googleData : null
+  const reviews = googleReviews ? googleReviews.reviews.map(mapGoogleReview) : fallbackReviews
+  const {placeRating, reviewCount, reviewsUrl, googleMapsUrl} = googleReviews ?? {}
+  const googleLink = reviewsUrl || googleMapsUrl
+  const numberLocale = locale === 'es' ? 'es-US' : 'en-US'
   const normalizedIndex = reviews.length ? activeIndex % reviews.length : 0
   const activeReview = reviews[normalizedIndex]
   const canAutoplay = autoplay && !prefersReducedMotion && reviews.length > 1
@@ -214,6 +215,35 @@ export default function TestimonialsSection({
         <div className="testimonials-shade" aria-hidden="true" />
 
         <div className="testimonials-content">
+          {googleReviews && (placeRating != null || reviewCount != null || googleLink) && (
+            <div className="testimonials-google-summary">
+              {(placeRating != null || reviewCount != null) && (
+                <p>
+                  {placeRating != null && (
+                    <strong>
+                      <Star size={15} fill="currentColor" aria-hidden="true" />
+                      {placeRating.toLocaleString(numberLocale, {maximumFractionDigits: 1})}
+                      {locale === 'es' ? ' de 5' : ' out of 5'}
+                    </strong>
+                  )}
+                  {reviewCount != null && (
+                    <span>
+                      {reviewCount.toLocaleString(numberLocale)}{' '}
+                      {locale === 'es'
+                        ? reviewCount === 1 ? 'valoración en Google' : 'valoraciones en Google'
+                        : reviewCount === 1 ? 'Google rating' : 'Google ratings'}
+                    </span>
+                  )}
+                </p>
+              )}
+              {googleLink && (
+                <a href={googleLink} target="_blank" rel="noreferrer">
+                  {locale === 'es' ? 'Ver reseñas en Google' : 'See all reviews on Google'}
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
           <div className="sr-only" aria-live={isRotating ? 'off' : 'polite'} aria-atomic="true">
             Testimonial {normalizedIndex + 1} of {reviews.length}: {activeReview.text}
           </div>
