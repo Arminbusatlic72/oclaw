@@ -59,11 +59,59 @@ export const youtubeVideos = defineType({
       rows: 3,
     }),
     defineField({
+      name: 'videoSource',
+      title: 'Video source',
+      type: 'string',
+      initialValue: 'automatic',
+      description:
+        'Automatic refreshes from YouTube and uses selected videos when the feed is unavailable.',
+      options: {
+        list: [
+          {title: 'Automatic — Latest YouTube videos', value: 'automatic'},
+          {title: 'Manual — Selected videos', value: 'manual'},
+        ],
+        layout: 'radio',
+      },
+    }),
+    defineField({
+      name: 'youtubeChannel',
+      title: 'YouTube channel handle or URL',
+      type: 'string',
+      description: 'Defaults to @OCLawGroupLLC. Enter an @handle or a youtube.com/@handle URL.',
+      hidden: ({parent}) => parent?.videoSource === 'manual' || Boolean(parent?.youtubePlaylistId),
+      validation: (Rule) =>
+        Rule.regex(/^(?:https:\/\/(?:www\.|m\.)?youtube\.com\/)?@[\p{L}\p{N}_.·-]+(?:\/)?$/iu),
+    }),
+    defineField({
+      name: 'youtubePlaylistId',
+      title: 'YouTube playlist ID',
+      type: 'string',
+      description:
+        'Optional. Use this public playlist in its playlist order instead of channel uploads.',
+      hidden: ({parent}) => parent?.videoSource === 'manual',
+      validation: (Rule) => Rule.regex(/^[A-Za-z0-9_-]+$/),
+    }),
+    defineField({
+      name: 'maxVideos',
+      title: 'Maximum videos',
+      type: 'number',
+      initialValue: 3,
+      description: 'Maximum number of cards to display. Defaults to three.',
+      validation: (Rule) => Rule.integer().min(1).max(12),
+    }),
+    defineField({
       name: 'videos',
-      title: 'Videos',
+      title: 'Selected videos',
+      description:
+        'Cards appear in this order in manual mode and when the automatic feed is unavailable.',
       type: 'array',
       of: [youtubeVideo],
-      validation: (Rule) => Rule.required().length(3),
+      validation: (Rule) =>
+        Rule.custom((value, {parent}) =>
+          (parent as {videoSource?: string})?.videoSource === 'manual' && !value?.length
+            ? 'Select at least one video for manual mode.'
+            : true,
+        ),
     }),
     defineField({
       name: 'buttonLabel',
@@ -77,17 +125,19 @@ export const youtubeVideos = defineType({
       title: 'YouTube channel URL',
       type: 'url',
       validation: (Rule) =>
-        Rule.required().uri({scheme: ['https']}).custom((value) => {
-          if (!value) return true
-          try {
-            const hostname = new URL(value).hostname.replace(/^www\./, '')
-            return hostname === 'youtube.com' || hostname === 'youtu.be'
-              ? true
-              : 'Enter a YouTube channel URL.'
-          } catch {
-            return 'Enter a valid URL.'
-          }
-        }),
+        Rule.required()
+          .uri({scheme: ['https']})
+          .custom((value) => {
+            if (!value) return true
+            try {
+              const hostname = new URL(value).hostname.replace(/^www\./, '')
+              return hostname === 'youtube.com' || hostname === 'youtu.be'
+                ? true
+                : 'Enter a YouTube channel URL.'
+            } catch {
+              return 'Enter a valid URL.'
+            }
+          }),
     }),
     defineField({
       name: 'theme',
@@ -114,7 +164,7 @@ export const youtubeVideos = defineType({
     select: {title: 'heading', videos: 'videos'},
     prepare: ({title, videos}) => ({
       title: title || 'YouTube videos',
-      subtitle: `${Array.isArray(videos) ? videos.length : 0} of 3 videos`,
+      subtitle: `${Array.isArray(videos) ? videos.length : 0} selected videos`,
       media: PlayIcon,
     }),
   },

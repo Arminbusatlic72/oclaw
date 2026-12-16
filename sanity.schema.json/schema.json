@@ -1128,6 +1128,44 @@
           },
           "optional": true
         },
+        "videoSource": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "automatic"
+              },
+              {
+                "type": "string",
+                "value": "manual"
+              }
+            ]
+          },
+          "optional": true
+        },
+        "youtubeChannel": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "youtubePlaylistId": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "maxVideos": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "number"
+          },
+          "optional": true
+        },
         "videos": {
           "type": "objectAttribute",
           "value": {
@@ -1170,7 +1208,7 @@
               }
             }
           },
-          "optional": false
+          "optional": true
         },
         "buttonLabel": {
           "type": "objectAttribute",

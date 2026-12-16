@@ -198,7 +198,11 @@ export type YoutubeVideos = {
   eyebrow?: string
   heading: string
   description?: string
-  videos: Array<{
+  videoSource?: 'automatic' | 'manual'
+  youtubeChannel?: string
+  youtubePlaylistId?: string
+  maxVideos?: number
+  videos?: Array<{
     title: string
     url: string
     _type: 'youtubeVideo'

@@ -198,7 +198,11 @@ export type YoutubeVideos = {
   eyebrow?: string
   heading: string
   description?: string
-  videos: Array<{
+  videoSource?: 'automatic' | 'manual'
+  youtubeChannel?: string
+  youtubePlaylistId?: string
+  maxVideos?: number
+  videos?: Array<{
     title: string
     url: string
     _type: 'youtubeVideo'
@@ -3017,12 +3021,16 @@ export type GetPageQueryResult = {
         eyebrow?: string
         heading: string
         description?: string
+        videoSource?: 'automatic' | 'manual'
+        youtubeChannel?: string
+        youtubePlaylistId?: string
+        maxVideos?: number
         videos: Array<{
           _key: string
           _type: 'youtubeVideo'
           title: string
           url: string
-        }>
+        }> | null
         buttonLabel: string
         channelUrl: string
         theme: 'dark' | 'light'
@@ -4047,12 +4055,16 @@ export type HomePageQueryResult = {
         eyebrow?: string
         heading: string
         description?: string
+        videoSource?: 'automatic' | 'manual'
+        youtubeChannel?: string
+        youtubePlaylistId?: string
+        maxVideos?: number
         videos: Array<{
           _key: string
           _type: 'youtubeVideo'
           title: string
           url: string
-        }>
+        }> | null
         buttonLabel: string
         channelUrl: string
         theme: 'dark' | 'light'

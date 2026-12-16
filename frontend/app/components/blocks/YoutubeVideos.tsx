@@ -1,8 +1,12 @@
+import {Suspense} from 'react'
 import {ArrowUpRight} from 'lucide-react'
 import {stegaClean} from '@sanity/client/stega'
 
 import YoutubeVideoPlayer from '@/app/components/blocks/YoutubeVideoPlayer'
 import type {ExtractPageBuilderType} from '@/sanity/lib/types'
+
+import {getYoutubeVideos} from '@/lib/youtube'
+import type {Locale} from '@/lib/i18n'
 
 type YoutubeVideosBlock = ExtractPageBuilderType<'youtubeVideos'>
 
@@ -12,19 +16,78 @@ function getYoutubeId(value?: string | null) {
   try {
     const url = new URL(stegaClean(value))
     const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '')
-    const id = host === 'youtu.be' ? url.pathname.split('/')[1] : url.searchParams.get('v') || url.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)?.[1]
+    if (host !== 'youtube.com' && host !== 'youtu.be') return null
+    const id =
+      host === 'youtu.be'
+        ? url.pathname.split('/')[1]
+        : url.searchParams.get('v') || url.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)?.[1]
     return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null
   } catch {
     return null
   }
 }
 
-export default function YoutubeVideos({block}: {block: YoutubeVideosBlock}) {
-  const videos = (block.videos ?? [])
-    .map((video) => ({...video, videoId: getYoutubeId(video.url)}))
-    .filter((video): video is typeof video & {videoId: string} => Boolean(video.title && video.videoId))
-    .slice(0, 3)
+type Card = {videoId: string; title: string; _key?: string}
 
+export default function YoutubeVideos({
+  block,
+  locale = 'en',
+}: {
+  block: YoutubeVideosBlock
+  locale?: Locale
+}) {
+  const limit = Number.isInteger(block.maxVideos) ? Math.min(12, Math.max(1, block.maxVideos!)) : 3
+  const manual = (block.videos ?? [])
+    .flatMap((video) => {
+      const videoId = getYoutubeId(video.url)
+      return video.title && videoId ? [{...video, title: video.title, videoId}] : []
+    })
+    .slice(0, limit)
+
+  if (stegaClean(block.videoSource) === 'manual') {
+    return <VideoSection block={block} locale={locale} videos={manual} />
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <AutomaticVideos block={block} locale={locale} manual={manual} limit={limit} />
+    </Suspense>
+  )
+}
+
+async function AutomaticVideos({
+  block,
+  locale,
+  manual,
+  limit,
+}: {
+  block: YoutubeVideosBlock
+  locale: Locale
+  manual: Card[]
+  limit: number
+}) {
+  const videos = await getYoutubeVideos(
+    stegaClean(block.youtubeChannel),
+    stegaClean(block.youtubePlaylistId)?.trim(),
+  )
+  return (
+    <VideoSection
+      block={block}
+      locale={locale}
+      videos={videos.length ? videos.slice(0, limit) : manual}
+    />
+  )
+}
+
+function VideoSection({
+  block,
+  locale,
+  videos,
+}: {
+  block: YoutubeVideosBlock
+  locale: Locale
+  videos: Card[]
+}) {
   if (!videos.length) return null
 
   const isDark = stegaClean(block.theme) === 'dark'
@@ -46,7 +109,7 @@ export default function YoutubeVideos({block}: {block: YoutubeVideosBlock}) {
         <div className="youtube-videos-grid">
           {videos.map((video, index) => (
             <article className="youtube-video-card" key={video._key || video.videoId}>
-              <YoutubeVideoPlayer id={video.videoId} title={video.title!} />
+              <YoutubeVideoPlayer id={video.videoId} title={video.title} locale={locale} />
               <div className="youtube-video-title">
                 <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <h3>{video.title}</h3>
